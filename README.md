@@ -1,36 +1,125 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Arthur Shahinyan — Portfolio
+
+Personal portfolio site built with Next.js 14, Tailwind CSS, Framer Motion, and Lucide React.
+Inspired by Apple's Liquid Glass design language (iOS/macOS 26).
+
+---
 
 ## Getting Started
 
-First, run the development server:
-
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+---
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+## Setup: SF Pro Fonts
 
-## Learn More
+The site uses **SF Pro Display** and **SF Pro Text** — Apple's system fonts.
 
-To learn more about Next.js, take a look at the following resources:
+1. Download the fonts from Apple's developer site:
+   **https://developer.apple.com/fonts/**
+   (Click "Download SF Pro")
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+2. After unzipping, locate the `.otf` or `.woff2` files and place them in:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+   ```
+   public/fonts/
+   ```
 
-## Deploy on Vercel
+   Expected filenames (rename if needed):
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+   | File | Weight |
+   |------|--------|
+   | `SF-Pro-Display-Regular.otf` | 400 |
+   | `SF-Pro-Display-Medium.otf` | 500 |
+   | `SF-Pro-Display-Semibold.otf` | 600 |
+   | `SF-Pro-Display-Bold.otf` | 700 |
+   | `SF-Pro-Text-Regular.otf` | 400 |
+   | `SF-Pro-Text-Medium.otf` | 500 |
+   | `SF-Pro-Text-Semibold.otf` | 600 |
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+   > **Note:** SF Pro is licensed for use on Apple platforms and developer tools only.
+   > Do not redistribute the font files.
+
+3. Restart the dev server. The fonts will load automatically via `@font-face` in `app/globals.css`.
+
+Until the fonts are placed, the site falls back to `-apple-system` / `BlinkMacSystemFont` (i.e., SF Pro on macOS/iOS natively), so it will look correct on Apple devices regardless.
+
+---
+
+## Setup: Headshot
+
+Replace the placeholder circle in the About section with your photo:
+
+1. Add your headshot to `public/headshot.jpg` (recommended: 640×640px, square crop)
+2. In `components/About.tsx`, find the comment:
+
+   ```tsx
+   {/* TODO: Replace with /public/headshot.jpg */}
+   ```
+
+3. Replace the placeholder `<div>` content with:
+
+   ```tsx
+   import Image from "next/image";
+   // inside the circle div:
+   <Image
+     src="/headshot.jpg"
+     alt="Arthur Shahinyan"
+     fill
+     className="object-cover"
+     priority
+   />
+   ```
+
+---
+
+## Tech Stack
+
+| Tool | Purpose |
+|------|---------|
+| Next.js 14 (App Router) | Framework |
+| TypeScript | Type safety |
+| Tailwind CSS | Styling |
+| Framer Motion | Animations |
+| Lucide React | Icons |
+
+---
+
+## Project Structure
+
+```
+app/
+  layout.tsx        — Root layout, metadata
+  page.tsx          — Single-page entry point
+  globals.css       — CSS variables, @font-face, glass utilities, animations
+
+components/
+  LiquidGlass.tsx   — Reusable Liquid Glass wrapper component
+  Nav.tsx           — Sticky nav with scroll-aware glass effect
+  Hero.tsx          — Full-viewport hero with mesh gradient + animated blobs
+  About.tsx         — About section with headshot placeholder and skill pills
+  BentoGrid.tsx     — Asymmetric bento grid of featured work cards
+  Timeline.tsx      — Vertical experience timeline
+  Contact.tsx       — Contact + footer section
+
+public/
+  fonts/            — Drop SF Pro font files here (see above)
+  headshot.jpg      — Drop your headshot here (see above)
+```
+
+---
+
+## Deployment
+
+Deploy to Vercel:
+
+```bash
+npx vercel
+```
+
+Or push to GitHub and connect via the Vercel dashboard.

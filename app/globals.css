@@ -2,26 +2,344 @@
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* ─── SF Pro Font Face ─────────────────────────────────────────────────────── */
+/* SF Pro Display — files in /public/fonts/sf-pro-display/ */
+@font-face {
+  font-family: "SF Pro Display";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF") format("opentype");
+}
+@font-face {
+  font-family: "SF Pro Display";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+}
+@font-face {
+  font-family: "SF Pro Display";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
+}
+@font-face {
+  font-family: "SF Pro Display";
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
+}
+/* SF Pro Text — mapped to Display files */
+@font-face {
+  font-family: "SF Pro Text";
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF") format("opentype");
+}
+@font-face {
+  font-family: "SF Pro Text";
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+}
+@font-face {
+  font-family: "SF Pro Text";
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+  src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+/* ─── CSS Variables ────────────────────────────────────────────────────────── */
+:root {
+  --apple-black:      #1d1d1f;
+  --apple-white:      #f5f5f7;
+  --apple-pure:       #ffffff;
+  --apple-blue:       #0071e3;
+  --apple-gray:       #6e6e73;
+  --apple-gray-light: #d2d2d7;
+  --apple-gray-mid:   #aeaeb2;
+
+  /* Glass — always light */
+  --glass-bg:      rgba(255, 255, 255, 0.72);
+  --glass-border:  rgba(0, 0, 0, 0.06);
+  --glass-shadow:  0 8px 32px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
+}
+
+/* ─── Base ──────────────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
 }
 
 body {
-  color: var(--foreground);
-  background: var(--background);
-  font-family: Arial, Helvetica, sans-serif;
+  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-size: 17px;
+  line-height: 1.6;
+  color: var(--apple-black);
+  background: #ffffff;
+  overflow-x: hidden;
+  transition: background 0.4s ease, color 0.4s ease;
 }
 
-@layer utilities {
-  .text-balance {
-    text-wrap: balance;
-  }
+/* ─── Gradient text utility (preserves clip through re-renders) ─── */
+.gradient-text {
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
 }
+
+/* ─── Dark mode ─────────────────────────────────────────────────────────────── */
+html.dark { color-scheme: dark; }
+
+html.dark body {
+  background: radial-gradient(ellipse at top, #0e1018 0%, #050507 70%);
+  color: #f5f5f7;
+}
+
+/* Core section backgrounds */
+html.dark .bg-white                  { background-color: transparent !important; }
+html.dark .bg-\[\#f5f5f7\]           { background-color: #0a0a0c !important; }
+html.dark #contact {
+  background: linear-gradient(180deg, rgba(22,22,26,0.85) 0%, rgba(16,16,20,0.92) 100%) !important;
+  border-top: 1px solid rgba(255,255,255,0.08);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.06);
+}
+
+/* Hero — hide blurry mesh blobs in dark mode (they read as muddy haze) */
+html.dark #hero .animate-blob { display: none !important; }
+
+/* Bento grid — keep light pastel card colors in dark mode, restore dark text */
+html.dark #work article h3 { color: #1d1d1f !important; }
+html.dark #work article p  { color: #6e6e73 !important; }
+html.dark #work article ul { color: #3a3a3c !important; }
+html.dark #work article ul .font-semibold { color: #1d1d1f !important; }
+html.dark #work article .text-\[\#aeaeb2\] { color: #86868b !important; }
+html.dark #work article .text-\[\#0071e3\] { color: #0071e3 !important; }
+
+/* Primary text colors */
+html.dark .text-\[\#1d1d1f\]         { color: #f5f5f7 !important; }
+html.dark .text-\[\#6e6e73\]         { color: #a1a1a6 !important; }
+html.dark .text-\[\#aeaeb2\]         { color: #6e6e73 !important; }
+
+/* Card / border surfaces */
+html.dark .border-\[\#e8e8ed\]       { border-color: rgba(255,255,255,0.08) !important; }
+html.dark .border-\[\#d2d2d7\]       { border-color: rgba(255,255,255,0.10) !important; }
+html.dark .bg-\[\#e8e8ed\]           { background-color: #1c1c1f !important; }
+
+/* Skills pills — dark liquid-glass base */
+html.dark #about .skill-pill {
+  background: rgba(28,28,32,0.55) !important;
+  border-color: rgba(255,255,255,0.10) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.14),
+    0 4px 18px rgba(0,0,0,0.45),
+    0 1px 4px rgba(0,0,0,0.35) !important;
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+}
+
+/* Apple Intelligence glow spectrum — cycles across non-branded pills */
+#about .skill-pill:nth-child(5n+1):hover { --glow: 10,132,255; }   /* blue    */
+#about .skill-pill:nth-child(5n+2):hover { --glow: 175,82,222; }   /* purple  */
+#about .skill-pill:nth-child(5n+3):hover { --glow: 255,85,165; }   /* pink    */
+#about .skill-pill:nth-child(5n+4):hover { --glow: 38,200,224; }   /* cyan    */
+#about .skill-pill:nth-child(5n+5):hover { --glow: 255,149,64; }   /* orange  */
+
+/* Brand-specific glows — override nth-child rainbow for known tools */
+#about .skill-pill[data-brand="figma"]:hover       { --glow: 162,89,255; }   /* Figma purple */
+#about .skill-pill[data-brand="sketch"]:hover      { --glow: 253,173,0; }    /* Sketch amber */
+#about .skill-pill[data-brand="apple"]:hover       { --glow: 0,122,255; }    /* Apple blue   */
+#about .skill-pill[data-brand="typescript"]:hover  { --glow: 49,194,200; }   /* TS teal      */
+#about .skill-pill[data-brand="nextjs"]:hover      { --glow: 236,72,153; }   /* Next magenta (light) */
+html.dark #about .skill-pill[data-brand="nextjs"]:hover { --glow: 240,240,240; } /* Next white (dark) */
+#about .skill-pill[data-brand="react"]:hover       { --glow: 97,218,251; }   /* React cyan   */
+#about .skill-pill[data-brand="tailwind"]:hover    { --glow: 56,189,248; }   /* Tailwind sky */
+#about .skill-pill[data-brand="motion"]:hover      { --glow: 255,213,0; }    /* Motion yellow */
+
+#about .skill-pill:hover {
+  border-color: rgba(var(--glow), 0.60) !important;
+  background: rgba(var(--glow), 0.10) !important;
+  color: rgb(var(--glow)) !important;
+  box-shadow:
+    0 6px 24px rgba(var(--glow), 0.32),
+    0 0 0 1px rgba(var(--glow), 0.25) !important;
+}
+
+html.dark #about .skill-pill:hover {
+  background: rgba(var(--glow), 0.16) !important;
+  box-shadow:
+    inset 0 1px 0 rgba(255,255,255,0.20),
+    0 8px 28px rgba(var(--glow), 0.50),
+    0 0 0 1px rgba(var(--glow), 0.35) !important;
+}
+
+/* Photo lightbox controls — glow on tap/press */
+.photo-ctrl {
+  transition: box-shadow 0.25s ease, transform 0.12s ease, background 0.25s ease;
+}
+.photo-ctrl:active {
+  transform: scale(0.92);
+  box-shadow:
+    0 0 24px rgba(255, 255, 255, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.4),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35) !important;
+  background: rgba(90, 90, 90, 0.55) !important;
+}
+
+/* LinkedIn CTA — light-mode fill-on-hover (matches "See me" pill) */
+html:not(.dark) .linkedin-cta:hover {
+  background: #0071e3 !important;
+  border-color: #0071e3 !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 16px rgba(0, 113, 227, 0.30) !important;
+}
+
+/* LinkedIn CTA — dark-mode ray-traced silver hover */
+html.dark .linkedin-cta {
+  position: relative;
+  isolation: isolate;
+}
+html.dark .linkedin-cta::before {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 9999px;
+  padding: 1px;
+  background: conic-gradient(
+    from 140deg,
+    rgba(255,255,255,0.00) 0deg,
+    rgba(230,232,238,0.85) 60deg,
+    rgba(255,255,255,1) 110deg,
+    rgba(180,186,200,0.60) 180deg,
+    rgba(255,255,255,0.95) 240deg,
+    rgba(210,214,224,0.40) 310deg,
+    rgba(255,255,255,0.00) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  opacity: 0;
+  transition: opacity 0.35s ease;
+  pointer-events: none;
+  z-index: 2;
+}
+html.dark .linkedin-cta:hover {
+  box-shadow:
+    0 0 18px rgba(235, 238, 245, 0.35),
+    0 0 48px rgba(200, 206, 220, 0.22),
+    0 0 0 1px rgba(255, 255, 255, 0.18),
+    inset 0 1px 0 rgba(255, 255, 255, 0.22),
+    inset 0 -10px 24px rgba(180, 186, 200, 0.10) !important;
+}
+html.dark .linkedin-cta:hover::before {
+  opacity: 1;
+}
+
+/* Timeline / Bento card internals — dark glass */
+html.dark article > div.rounded-2xl,
+html.dark article .bg-white {
+  background: rgba(28,28,32,0.65) !important;
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border-color: rgba(255,255,255,0.08) !important;
+  box-shadow: 0 8px 32px rgba(0,0,0,0.4), inset 0 1px 0 rgba(255,255,255,0.08) !important;
+}
+
+/* ─── Typography ────────────────────────────────────────────────────────────── */
+h1, h2, h3, h4, h5, h6 {
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+/* ─── Glass utilities ───────────────────────────────────────────────────────── */
+.glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-shadow);
+}
+
+.liquid-glass {
+  background: var(--glass-bg);
+  box-shadow: var(--glass-shadow), inset 0 1px 0 rgba(255, 255, 255, 0.8);
+}
+
+/* Specular top-edge border on glass surfaces */
+.gradient-border {
+  position: relative;
+}
+.gradient-border::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: linear-gradient(160deg, rgba(255,255,255,0.9) 0%, rgba(0,0,0,0.04) 100%);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+/* ─── Scroll margin ─────────────────────────────────────────────────────────── */
+section { scroll-margin-top: 72px; }
+
+/* ─── Focus ─────────────────────────────────────────────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--apple-blue);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ─── Selection ─────────────────────────────────────────────────────────────── */
+::selection {
+  background: rgba(0, 113, 227, 0.15);
+  color: inherit;
+}
+
+/* ─── Scrollbar ─────────────────────────────────────────────────────────────── */
+::-webkit-scrollbar { width: 8px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: rgba(0, 0, 0, 0.12);
+  border-radius: 4px;
+}
+
+/* ─── Reduced motion ────────────────────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+  html { scroll-behavior: auto; }
+}
+
+/* ─── Blob animation ────────────────────────────────────────────────────────── */
+@keyframes blob {
+  0%   { transform: translate(0px, 0px) scale(1); }
+  33%  { transform: translate(30px, -50px) scale(1.1); }
+  66%  { transform: translate(-20px, 20px) scale(0.9); }
+  100% { transform: translate(0px, 0px) scale(1); }
+}
+
+.animate-blob         { animation: blob 7s infinite; }
+.animation-delay-2000 { animation-delay: 2s; }
+.animation-delay-4000 { animation-delay: 4s; }
