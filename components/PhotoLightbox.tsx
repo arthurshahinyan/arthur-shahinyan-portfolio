@@ -200,14 +200,16 @@ export default function PhotoLightbox({ photos, captions, initialIndex, onClose 
         onTouchEnd={(e) => {
           if (magnifierOn) return;
           const diff = touchStartX.current - e.changedTouches[0].clientX;
-          if (Math.abs(diff) > 40) diff > 0 ? next() : prev();
+          if (Math.abs(diff) > 40) {
+            if (diff > 0) next(); else prev();
+          }
         }}
         onWheel={(e) => {
           if (Math.abs(e.deltaX) < Math.abs(e.deltaY)) return; // vertical scroll — ignore
           const now = Date.now();
           if (now - lastWheelTime.current < 400) return; // debounce
           lastWheelTime.current = now;
-          e.deltaX > 0 ? next() : prev();
+          if (e.deltaX > 0) next(); else prev();
         }}
       >
         <AnimatePresence mode="wait" custom={direction}>

@@ -160,7 +160,7 @@ export default function About() {
               Informatics at UC Irvine. My mornings start on campus, whether it be lectures, design labs, or meetings with our capstone partners at Microsoft.
               My evenings end behind the Genius Bar, repairing iPhones at Apple. Amidst the chaos,
               you&apos;ll either catch me at the gym, playing basketball, on the beach, or some wombo combo of the three.
-              If I'm not there, I'm perhaps cruising down beautiful PCH, moonroof cracked open a smidge, bass shaking up my mirrors.
+              If I&apos;m not there, I&apos;m perhaps cruising down beautiful PCH, moonroof cracked open a smidge, bass shaking up my mirrors.
             </p>
             <p className="font-sf-text text-[17px] font-normal leading-relaxed text-[#6e6e73]">
               5 years is a lot of time in the tech sphere. Things have changed, a lot, especially with our new generative friends.
