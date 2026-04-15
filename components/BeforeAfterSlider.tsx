@@ -1,0 +1,173 @@
+"use client";
+
+import Image from "next/image";
+import { useCallback, useEffect, useRef, useState } from "react";
+
+interface BeforeAfterSliderProps {
+  beforeSrc: string;
+  afterSrc: string;
+  beforeLabel?: string;
+  afterLabel?: string;
+  caption?: string;
+}
+
+export default function BeforeAfterSlider({
+  beforeSrc,
+  afterSrc,
+  beforeLabel = "Wireframe",
+  afterLabel = "Final",
+  caption,
+}: BeforeAfterSliderProps) {
+  const [position, setPosition] = useState(50);
+  const [dragging, setDragging] = useState(false);
+  const containerRef = useRef<HTMLDivElement>(null);
+
+  const updateFromClientX = useCallback((clientX: number) => {
+    const el = containerRef.current;
+    if (!el) return;
+    const rect = el.getBoundingClientRect();
+    const pct = ((clientX - rect.left) / rect.width) * 100;
+    setPosition(Math.max(0, Math.min(100, pct)));
+  }, []);
+
+  useEffect(() => {
+    if (!dragging) return;
+    const onMove = (e: MouseEvent | TouchEvent) => {
+      const clientX =
+        "touches" in e ? e.touches[0].clientX : (e as MouseEvent).clientX;
+      updateFromClientX(clientX);
+    };
+    const onUp = () => setDragging(false);
+    window.addEventListener("mousemove", onMove);
+    window.addEventListener("mouseup", onUp);
+    window.addEventListener("touchmove", onMove, { passive: false });
+    window.addEventListener("touchend", onUp);
+    return () => {
+      window.removeEventListener("mousemove", onMove);
+      window.removeEventListener("mouseup", onUp);
+      window.removeEventListener("touchmove", onMove);
+      window.removeEventListener("touchend", onUp);
+    };
+  }, [dragging, updateFromClientX]);
+
+  const onKeyDown = (e: React.KeyboardEvent) => {
+    if (e.key === "ArrowLeft") setPosition((p) => Math.max(0, p - 2));
+    if (e.key === "ArrowRight") setPosition((p) => Math.min(100, p + 2));
+  };
+
+  return (
+    <figure className="w-full">
+      <div
+        ref={containerRef}
+        className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl select-none"
+        style={{
+          boxShadow:
+            "0 1px 3px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.10)",
+          border: "1px solid rgba(0,0,0,0.06)",
+        }}
+        onMouseDown={(e) => {
+          setDragging(true);
+          updateFromClientX(e.clientX);
+        }}
+        onTouchStart={(e) => {
+          setDragging(true);
+          updateFromClientX(e.touches[0].clientX);
+        }}
+      >
+        {/* After (base layer) */}
+        <Image
+          src={afterSrc}
+          alt={afterLabel}
+          fill
+          className="object-cover pointer-events-none"
+          sizes="(max-width: 768px) 90vw, 60vw"
+          draggable={false}
+        />
+        <span className="absolute top-3 right-3 z-20 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
+          style={{
+            background: "rgba(0,0,0,0.5)",
+            backdropFilter: "blur(14px) saturate(180%)",
+            WebkitBackdropFilter: "blur(14px) saturate(180%)",
+            border: "1px solid rgba(255,255,255,0.2)",
+          }}
+        >
+          {afterLabel}
+        </span>
+
+        {/* Before (clipped layer) */}
+        <div
+          className="absolute inset-0"
+          style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
+        >
+          <Image
+            src={beforeSrc}
+            alt={beforeLabel}
+            fill
+            className="object-cover pointer-events-none"
+            sizes="(max-width: 768px) 90vw, 60vw"
+            draggable={false}
+          />
+          <span className="absolute top-3 left-3 z-20 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
+            style={{
+              background: "rgba(0,0,0,0.5)",
+              backdropFilter: "blur(14px) saturate(180%)",
+              WebkitBackdropFilter: "blur(14px) saturate(180%)",
+              border: "1px solid rgba(255,255,255,0.2)",
+            }}
+          >
+            {beforeLabel}
+          </span>
+        </div>
+
+        {/* Divider + handle */}
+        <div
+          className="absolute inset-y-0 z-30 w-px bg-white/90 pointer-events-none"
+          style={{
+            left: `${position}%`,
+            boxShadow: "0 0 0 1px rgba(0,0,0,0.15), 0 0 24px rgba(0,0,0,0.25)",
+          }}
+        />
+        <button
+          type="button"
+          role="slider"
+          aria-label="Before/after comparison"
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-valuenow={Math.round(position)}
+          tabIndex={0}
+          onKeyDown={onKeyDown}
+          onMouseDown={(e) => {
+            e.stopPropagation();
+            setDragging(true);
+          }}
+          onTouchStart={(e) => {
+            e.stopPropagation();
+            setDragging(true);
+          }}
+          className="absolute top-1/2 z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] cursor-ew-resize"
+          style={{
+            left: `${position}%`,
+            boxShadow:
+              "0 2px 8px rgba(0,0,0,0.2), 0 12px 32px rgba(0,0,0,0.18)",
+            border: "1px solid rgba(0,0,0,0.1)",
+          }}
+        >
+          <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
+            <path
+              d="M5 2L1 7L5 12M13 2L17 7L13 12"
+              stroke="#1d1d1f"
+              strokeWidth="1.8"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+        </button>
+      </div>
+      {caption && (
+        <figcaption className="mt-3 font-sf-text text-[13px] text-[#86868b] text-center">
+          {caption}
+        </figcaption>
+      )}
+    </figure>
+  );
+}

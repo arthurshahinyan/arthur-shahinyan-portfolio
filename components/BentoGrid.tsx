@@ -5,6 +5,21 @@ import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight } from "lucide-react";
 import PhotoLightbox from "./PhotoLightbox";
+import ProjectDetailModal from "./ProjectDetailModal";
+import { useDarkMode } from "./useDarkMode";
+
+interface ProjectDetail {
+  videoSrc?: string;
+  videoPoster?: string;
+  overview?: string;
+  comparisons?: {
+    beforeSrc: string;
+    afterSrc: string;
+    caption?: string;
+    beforeLabel?: string;
+    afterLabel?: string;
+  }[];
+}
 
 interface BentoCard {
   id: string;
@@ -20,6 +35,8 @@ interface BentoCard {
   rowSpan?: string;
   mobileOrder?: string;
   bg: string;
+  bgDark: string;
+  detail?: ProjectDetail;
 }
 
 const cards: BentoCard[] = [
@@ -28,9 +45,9 @@ const cards: BentoCard[] = [
     title: "UX Designer Career Experience",
     tag: "Apple · Cupertino, CA",
     description:
-      "I shipped two complex supply chain applications, from blank Sketch files to final production.I conducted user research, experimented with information architecture, designed wireframes, and continuously iterated on them. I then worked alongside other designers, engineering, and management to keep workflows lean, design consistent, and technical feasibility in mind.",
+      "I shipped two complex supply chain applications, from blank Sketch files to final production. I conducted user research, experimented with information architecture, designed wireframes, and continuously iterated on them. I then worked alongside other designers, engineering, and management to keep workflows lean, design consistent, and technical feasibility in mind.",
     bullets: [
-      { label: "Generative AI.", text: "Designed AI features to reduce decision fatigure and increase efficiency. On the developer side, I transformed my static Sketch mockups clickable, interactive prototypes using Gemini." },
+      { label: "Generative AI.", text: "Designed AI features to reduce decision fatigue and increase efficiency. On the developer side, I transformed my static Sketch mockups clickable, interactive prototypes using Gemini." },
       { label: "Mentorship.", text: "Led a call of designers, engineers, and managers through my generative AI workflow and did a final presentation on my biggest learnings." },
       { label: "Brand identity.", text: "I also designed multiple logos and a full visual identity for a brand new product." },
     ],
@@ -39,6 +56,8 @@ const cards: BentoCard[] = [
     rowSpan: "md:row-start-3 md:row-span-1",
     mobileOrder: "order-2 md:order-none",
     bg: "linear-gradient(135deg, #dde6f6 0%, #cdd8f4 100%)",
+    bgDark:
+      "linear-gradient(180deg, #17171b 0%, #0c0c10 100%)",
   },
   {
     id: "technical-expert",
@@ -50,6 +69,8 @@ const cards: BentoCard[] = [
     rowSpan: "md:row-start-1 md:row-span-1",
     mobileOrder: "order-3 md:order-none",
     bg: "linear-gradient(135deg, #f8d8d4 0%, #f4c8c4 100%)",
+    bgDark:
+      "linear-gradient(180deg, #17171b 0%, #0c0c10 100%)",
   },
   {
     id: "wwdc",
@@ -63,6 +84,8 @@ const cards: BentoCard[] = [
     colSpan: "md:col-start-3 md:col-span-1",
     rowSpan: "md:row-start-2 md:row-span-2",
     bg: "linear-gradient(160deg, #faebd0 0%, #f5ddb0 100%)",
+    bgDark:
+      "linear-gradient(180deg, #17171b 0%, #0c0c10 100%)",
   },
   {
     id: "microsoft",
@@ -81,6 +104,30 @@ const cards: BentoCard[] = [
     rowSpan: "md:row-start-1 md:row-span-2",
     mobileOrder: "order-1 md:order-none",
     bg: "linear-gradient(145deg, #cdd8f4 0%, #d4c8f0 50%, #e0c8ec 100%)",
+    bgDark:
+      "linear-gradient(180deg, #17171b 0%, #0c0c10 100%)",
+    detail: {
+      videoSrc: "https://cdn.pixabay.com/video/2024/03/15/204306-923909579_tiny.mp4",
+      overview:
+        "Microportal is a university-industry collaboration hub that replaces ad-hoc email threads with structured project matchmaking. This walkthrough highlights the core flows, the design system decisions, and how the prototype translated directly into a working Next.js implementation.",
+      comparisons: [
+        {
+          beforeSrc: "/wwdc-1.jpg",
+          afterSrc: "/wwdc-2.jpg",
+          caption: "Landing page — wireframe to production",
+        },
+        {
+          beforeSrc: "/wwdc-3.jpg",
+          afterSrc: "/wwdc-4.jpg",
+          caption: "Project matchmaking dashboard",
+        },
+        {
+          beforeSrc: "/wwdc-5.jpg",
+          afterSrc: "/wwdc-6.jpg",
+          caption: "Proposal submission flow",
+        },
+      ],
+    },
   },
 ];
 
@@ -98,45 +145,166 @@ const cardVariants = {
 
 function BentoCard({ card }: { card: BentoCard }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
+  const [detailOpen, setDetailOpen] = useState(false);
+  const { dark: isDark } = useDarkMode();
   const hasPhotos = card.photos && card.photos.length > 0;
+  const hasDetail = !!card.detail;
+  const hasInlineVideo = hasDetail && !!card.detail?.videoSrc;
+
+  const cardBg = isDark ? card.bgDark : card.bg;
+  const cardBorder = isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(0,0,0,0.07)";
+  const restShadow = isDark
+    ? "0 2px 16px rgba(0,0,0,0.45), 0 1px 4px rgba(0,0,0,0.3)"
+    : "0 2px 16px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.04)";
+  const hoverShadow = isDark
+    ? restShadow
+    : "0 16px 48px rgba(0,0,0,0.09), 0 4px 12px rgba(0,0,0,0.05)";
+
+  if (hasInlineVideo) {
+    return (
+      <>
+        <motion.article
+          variants={cardVariants}
+          className={`
+            bento-glow group relative rounded-3xl overflow-hidden cursor-pointer
+            ${card.colSpan ?? ""} ${card.rowSpan ?? ""} ${card.mobileOrder ?? ""}
+            min-h-[420px]
+            transition-all duration-300 ease-out
+            hover:-translate-y-1
+          `}
+          style={{
+            background: cardBg,
+            border: cardBorder,
+            boxShadow: restShadow,
+          }}
+          onMouseEnter={(e) => {
+            (e.currentTarget as HTMLElement).style.boxShadow = hoverShadow;
+          }}
+          onMouseLeave={(e) => {
+            (e.currentTarget as HTMLElement).style.boxShadow = restShadow;
+          }}
+          onClick={() => setDetailOpen(true)}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(e) => {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              setDetailOpen(true);
+            }
+          }}
+          aria-label={card.title}
+        >
+          <video
+            src={card.detail!.videoSrc}
+            poster={card.detail!.videoPoster}
+            autoPlay
+            muted
+            loop
+            playsInline
+            className="absolute inset-0 h-full w-full object-cover"
+          />
+          <div
+            className="absolute inset-0 pointer-events-none"
+            style={{
+              background:
+                "linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%)",
+            }}
+            aria-hidden="true"
+          />
+
+          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                setDetailOpen(true);
+              }}
+              className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 font-sf-text text-[14px] font-semibold text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              style={{
+                background: "rgba(255,255,255,0.14)",
+                border: "1px solid rgba(255,255,255,0.28)",
+                backdropFilter: "blur(20px) saturate(180%)",
+                WebkitBackdropFilter: "blur(20px) saturate(180%)",
+                boxShadow:
+                  "0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25)",
+              }}
+            >
+              Learn More <ArrowRight size={14} strokeWidth={2.4} />
+            </button>
+          </div>
+        </motion.article>
+
+        <AnimatePresence>
+          {detailOpen && (
+            <ProjectDetailModal
+              title={card.title}
+              subtitle={card.description}
+              tag={card.tag}
+              videoSrc={card.detail!.videoSrc}
+              videoPoster={card.detail!.videoPoster}
+              overview={card.detail!.overview}
+              bullets={card.bullets}
+              comparisons={card.detail!.comparisons}
+              onClose={() => setDetailOpen(false)}
+            />
+          )}
+        </AnimatePresence>
+      </>
+    );
+  }
 
   return (
     <>
       <motion.article
         variants={cardVariants}
         className={`
-          group relative flex flex-col justify-between
+          bento-glow group relative flex flex-col justify-between
           rounded-3xl overflow-hidden
           ${card.colSpan ?? ""} ${card.rowSpan ?? ""} ${card.mobileOrder ?? ""}
           min-h-[180px]
           transition-all duration-300 ease-out
           hover:-translate-y-1
-          ${hasPhotos ? "cursor-default" : "cursor-default"}
+          ${hasDetail ? "cursor-pointer" : "cursor-default"}
         `}
         style={{
-          background: card.bg,
-          border: "1px solid rgba(0,0,0,0.07)",
-          boxShadow: "0 2px 16px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.04)",
+          background: cardBg,
+          border: cardBorder,
+          boxShadow: restShadow,
         }}
         onMouseEnter={(e) => {
-          (e.currentTarget as HTMLElement).style.boxShadow =
-            "0 16px 48px rgba(0,0,0,0.09), 0 4px 12px rgba(0,0,0,0.05)";
+          (e.currentTarget as HTMLElement).style.boxShadow = hoverShadow;
         }}
         onMouseLeave={(e) => {
-          (e.currentTarget as HTMLElement).style.boxShadow =
-            "0 2px 16px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.04)";
+          (e.currentTarget as HTMLElement).style.boxShadow = restShadow;
         }}
+        onClick={hasDetail ? () => setDetailOpen(true) : undefined}
+        role={hasDetail ? "button" : undefined}
+        tabIndex={hasDetail ? 0 : undefined}
+        onKeyDown={
+          hasDetail
+            ? (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                  e.preventDefault();
+                  setDetailOpen(true);
+                }
+              }
+            : undefined
+        }
         aria-label={card.title}
       >
-        {/* Glass overlay on featured card only */}
-        {card.isGlass && (
+        {/* Liquid glass overlay — all cards in dark mode; featured card in light */}
+        {(isDark || card.isGlass) && (
           <div
             className="absolute inset-0 rounded-3xl pointer-events-none"
             style={{
               backdropFilter: "blur(24px) saturate(180%)",
               WebkitBackdropFilter: "blur(24px) saturate(180%)",
-              background: "rgba(255,255,255,0.38)",
-              borderTop: "1px solid rgba(255,255,255,0.9)",
+              background: isDark
+                ? "rgba(28,28,34,0.35)"
+                : "rgba(255,255,255,0.38)",
+              borderTop: isDark
+                ? "1px solid rgba(255,255,255,0.06)"
+                : "1px solid rgba(255,255,255,0.9)",
             }}
             aria-hidden="true"
           />
@@ -195,79 +363,70 @@ function BentoCard({ card }: { card: BentoCard }) {
             {card.description}
           </p>
           {card.bullets && card.bullets.length > 0 && (
-            <ul
-              className={`
-                mt-2 space-y-1 font-sf-text font-normal leading-relaxed text-[#3a3a3c] dark:text-[#a1a1a6]
-                ${card.isGlass ? "text-[15px] md:text-[16px]" : "text-[14px]"}
-              `}
-            >
-              {card.bullets.map((b, i) => (
-                <li key={i} className="flex gap-2">
-                  <span aria-hidden="true" className="select-none text-[#0071e3]">•</span>
-                  <span>
-                    <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{b.label}</span>{" "}
-                    {b.text}
-                  </span>
-                </li>
-              ))}
-            </ul>
+            <>
+              <p className="mt-4 mb-2 font-sf-text text-[11px] font-semibold uppercase tracking-[0.1em] text-[#86868b]">
+                Key takeaways
+              </p>
+              <ul className="space-y-1 font-sf-text text-[15px] md:text-[16px] font-normal leading-relaxed text-[#3a3a3c] dark:text-[#a1a1a6]">
+                {card.bullets.map((b, i) => (
+                  <li key={i} className="flex gap-2">
+                    <span aria-hidden="true" className="select-none text-[#0071e3]">•</span>
+                    <span>
+                      <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{b.label}</span>{" "}
+                      {b.text}
+                    </span>
+                  </li>
+                ))}
+              </ul>
+            </>
           )}
 
-          {/* Photo grid — 2×2 */}
+          {/* Hero photo — single showcase filling remaining space */}
           {hasPhotos && (() => {
             const total = card.photos!.length;
-            const previewIndices =
-              total >= 5 ? [0, 2, 3, 4] : Array.from({ length: Math.min(4, total) }, (_, i) => i);
-            const hiddenCount = total - previewIndices.length;
+            const remaining = total - 1;
             return (
-              <div className="mt-auto pt-4">
-                <div className="grid grid-cols-2 gap-1.5">
-                  {previewIndices.map((photoIdx, i) => (
-                    <button
-                      key={photoIdx}
-                      onClick={() => setLightboxIndex(photoIdx)}
-                      className="relative aspect-square rounded-xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
-                      aria-label={`Open photo ${photoIdx + 1}`}
+              <div className="flex-1 pt-4 flex flex-col min-h-0">
+                <button
+                  onClick={() => setLightboxIndex(0)}
+                  className="group/hero relative flex-1 min-h-0 rounded-2xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                  aria-label={`Open photo gallery (${total} photos)`}
+                  style={{
+                    boxShadow: "0 1px 3px rgba(0,0,0,0.08), 0 10px 30px rgba(0,0,0,0.08)",
+                  }}
+                >
+                  <Image
+                    src={card.photos![0]}
+                    alt=""
+                    fill
+                    className="object-cover transition-transform duration-500 ease-out group-hover/hero:scale-[1.03]"
+                    sizes="(max-width: 768px) 90vw, 30vw"
+                  />
+                  {remaining > 0 && (
+                    <div
+                      className="absolute bottom-3 right-3 flex items-center rounded-full px-3 py-1.5"
+                      style={{
+                        background: "rgba(0,0,0,0.42)",
+                        backdropFilter: "blur(20px) saturate(180%)",
+                        WebkitBackdropFilter: "blur(20px) saturate(180%)",
+                        border: "1px solid rgba(255,255,255,0.22)",
+                      }}
                     >
-                      <Image
-                        src={card.photos![photoIdx]}
-                        alt=""
-                        fill
-                        className="object-cover transition-transform duration-300 hover:scale-105"
-                        sizes="(max-width: 768px) 45vw, 15vw"
-                      />
-                      {i === previewIndices.length - 1 && hiddenCount > 0 && (
-                        <div
-                          className="absolute inset-0 flex items-center justify-center transition-all duration-300 group-hover/tile:backdrop-blur-2xl"
-                          style={{
-                            background: "linear-gradient(135deg, rgba(255,255,255,0.18) 0%, rgba(255,255,255,0.08) 100%)",
-                            backdropFilter: "blur(14px) saturate(180%)",
-                            WebkitBackdropFilter: "blur(14px) saturate(180%)",
-                            boxShadow: "inset 0 1px 0 rgba(255,255,255,0.35), inset 0 -1px 0 rgba(0,0,0,0.15)",
-                          }}
-                        >
-                          <span
-                            className="font-sf-display text-[30px] md:text-[34px] font-semibold text-white tracking-tight"
-                            style={{
-                              textShadow: "0 1px 2px rgba(0,0,0,0.35), 0 0 20px rgba(255,255,255,0.25)",
-                            }}
-                          >
-                            +{hiddenCount}
-                          </span>
-                        </div>
-                      )}
-                    </button>
-                  ))}
-                </div>
+                      <span className="font-sf-text text-[12px] font-semibold text-white tracking-tight">
+                        +{remaining} photos
+                      </span>
+                    </div>
+                  )}
+                </button>
               </div>
             );
           })()}
 
-          {/* Hover arrow — only on cards without photos */}
-          {!hasPhotos && card.id !== "ux-apple" && card.id !== "technical-expert" && (
+          {/* Hover arrow — shown on cards with detail modal */}
+          {hasDetail && (
             <div className="mt-auto pt-4 flex items-center justify-end">
               <span
-                className="flex items-center gap-1 font-sf-text text-[13px] font-medium text-[#0071e3] opacity-0 group-hover:opacity-100 transition-all duration-200 group-hover:translate-x-0.5"
+                className="flex items-center gap-1 font-sf-text text-[13px] font-medium text-[#0071e3] opacity-60 group-hover:opacity-100 transition-all duration-200 group-hover:translate-x-0.5"
                 aria-hidden="true"
               >
                 View more <ArrowRight size={13} strokeWidth={2} />
@@ -285,6 +444,23 @@ function BentoCard({ card }: { card: BentoCard }) {
             captions={card.captions}
             initialIndex={lightboxIndex}
             onClose={() => setLightboxIndex(null)}
+          />
+        )}
+      </AnimatePresence>
+
+      {/* Project detail modal */}
+      <AnimatePresence>
+        {detailOpen && hasDetail && (
+          <ProjectDetailModal
+            title={card.title}
+            subtitle={card.description}
+            tag={card.tag}
+            videoSrc={card.detail!.videoSrc}
+            videoPoster={card.detail!.videoPoster}
+            overview={card.detail!.overview}
+            bullets={card.bullets}
+            comparisons={card.detail!.comparisons}
+            onClose={() => setDetailOpen(false)}
           />
         )}
       </AnimatePresence>

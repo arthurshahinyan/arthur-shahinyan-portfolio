@@ -151,7 +151,7 @@ export default function Timeline() {
 
               {/* Card */}
               <div
-                className="relative rounded-2xl p-5 pr-12 bg-white border border-[#e8e8ed] transition-all duration-200 hover:-translate-y-0.5 min-w-0"
+                className="relative rounded-2xl p-5 pr-20 bg-white border border-[#e8e8ed] transition-all duration-200 hover:-translate-y-0.5 min-w-0"
                 style={{ boxShadow: "0 1px 8px rgba(0,0,0,0.04)" }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLElement).style.boxShadow =
@@ -162,21 +162,19 @@ export default function Timeline() {
                     "0 1px 8px rgba(0,0,0,0.04)";
                 }}
               >
-                <div className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1 mb-1.5 min-w-0">
-                  <div className="min-w-0">
-                    <div className="font-sf-display font-semibold text-[17px] text-[#1d1d1f] tracking-tight leading-snug">
-                      {entry.role}
-                    </div>
-                    <div className="font-sf-text text-[15px] text-[#6e6e73] leading-snug">
-                      {entry.company}
-                    </div>
+                {entry.current && (
+                  <span className="absolute right-5 top-5 inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-sf-text font-semibold bg-[#f0f7ff] text-[#0071e3] border border-[#cce3ff] dark:bg-[#0071e3]/15 dark:text-[#7ab8ff] dark:border-[#0071e3]/40">
+                    <span className="h-1.5 w-1.5 rounded-full bg-[#0071e3] dark:bg-[#7ab8ff] animate-pulse" aria-hidden="true" />
+                    Current
+                  </span>
+                )}
+                <div className="mb-1.5 min-w-0">
+                  <div className="font-sf-display font-semibold text-[17px] text-[#1d1d1f] tracking-tight leading-snug">
+                    {entry.role}
                   </div>
-                  {entry.current && (
-                    <span className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-sf-text font-semibold bg-[#f0f7ff] text-[#0071e3] border border-[#cce3ff] dark:bg-[#0071e3]/15 dark:text-[#7ab8ff] dark:border-[#0071e3]/40 shrink-0">
-                      <span className="h-1.5 w-1.5 rounded-full bg-[#0071e3] dark:bg-[#7ab8ff] animate-pulse" aria-hidden="true" />
-                      Current
-                    </span>
-                  )}
+                  <div className="font-sf-text text-[15px] text-[#6e6e73] leading-snug">
+                    {entry.company}
+                  </div>
                 </div>
 
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 min-w-0">

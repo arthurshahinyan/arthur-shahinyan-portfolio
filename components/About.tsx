@@ -158,12 +158,11 @@ export default function About() {
             <p className="font-sf-text text-[17px] font-normal leading-relaxed text-[#6e6e73]">
               I&apos;m a 22-year-old from Los Angeles, CA, pursuing my B.S. in
               Informatics at UC Irvine. My mornings start on campus, whether it be lectures, design labs, or meetings with our capstone partners at Microsoft.
-              My evenings end behind the Genius Bar, repairing iPhones at Apple. Amidst the chaos,
-              you&apos;ll either catch me at the gym, playing basketball, on the beach, or some wombo combo of the three.
-              If I&apos;m not there, I&apos;m perhaps cruising down beautiful PCH, moonroof cracked open a smidge, bass shaking up my mirrors.
+              My nights end at the Apple Store, repairing iPhones. Amidst all of the chaos,
+              you&apos;ll either catch me at the gym, playing basketball, on the beach, or some weird combo of the three.
             </p>
             <p className="font-sf-text text-[17px] font-normal leading-relaxed text-[#6e6e73]">
-              5 years is a lot of time in the tech sphere. Things have changed, a lot, especially with our new generative friends.
+              5 years is a lot of time in the tech sphere. Things have changed substiantially.
               Below are a few of my favorite technologies, resources, and skills 
               I&apos;ve picked up along the way.
             </p>

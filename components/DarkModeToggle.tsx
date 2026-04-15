@@ -1,11 +1,20 @@
 "use client";
 
 import { Moon, SunMedium } from "lucide-react";
-import { AnimatePresence, motion } from "framer-motion";
+import { AnimatePresence, motion, useAnimation } from "framer-motion";
 import { useDarkMode } from "./useDarkMode";
 
 export default function DarkModeToggle() {
   const { dark, setDark } = useDarkMode();
+  const controls = useAnimation();
+
+  const handleClick = () => {
+    controls.start({
+      rotateY: [0, 360],
+      transition: { duration: 0.7, ease: [0.22, 1, 0.36, 1] },
+    });
+    setDark(!dark);
+  };
 
   return (
     <motion.div
@@ -13,10 +22,12 @@ export default function DarkModeToggle() {
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.6, duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
       className="fixed z-[60] right-5 top-20 md:top-auto md:bottom-6 md:right-6"
+      style={{ perspective: 600 }}
     >
-      <button
+      <motion.button
         type="button"
-        onClick={() => setDark(!dark)}
+        onClick={handleClick}
+        animate={controls}
         aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
         aria-pressed={dark}
         className="group relative flex items-center justify-center h-10 w-10 cursor-pointer select-none active:scale-[0.94]"
@@ -29,7 +40,8 @@ export default function DarkModeToggle() {
           boxShadow: dark
             ? "0 4px 18px rgba(0,0,0,0.35), inset 0 1px 0 rgba(255,255,255,0.10), inset 0 -1px 0 rgba(0,0,0,0.25)"
             : "0 4px 14px rgba(0,0,0,0.08), inset 0 1px 0 rgba(255,255,255,0.85), inset 0 -1px 0 rgba(0,0,0,0.04)",
-          transition: "background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease, transform 0.15s ease",
+          transition: "background 0.35s ease, border-color 0.35s ease, box-shadow 0.35s ease",
+          transformStyle: "preserve-3d",
         }}
       >
         <AnimatePresence mode="wait" initial={false}>
@@ -48,7 +60,7 @@ export default function DarkModeToggle() {
             )}
           </motion.span>
         </AnimatePresence>
-      </button>
+      </motion.button>
     </motion.div>
   );
 }
