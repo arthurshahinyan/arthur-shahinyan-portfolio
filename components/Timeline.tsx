@@ -27,7 +27,7 @@ const entries: TimelineEntry[] = [
   },
   {
     company: "Microsoft",
-    role: "Software Developer (Capstone)",
+    role: "UX Engineer (Capstone)",
     dates: "Jan 2026 – Present",
     location: "Irvine, CA",
     summary: "Senior-year capstone project in partnership with Microsoft.",

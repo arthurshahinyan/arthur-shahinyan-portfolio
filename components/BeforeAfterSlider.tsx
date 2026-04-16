@@ -59,7 +59,7 @@ export default function BeforeAfterSlider({
     <figure className="w-full">
       <div
         ref={containerRef}
-        className="group relative aspect-[16/10] w-full overflow-hidden rounded-2xl select-none"
+        className="group relative w-full overflow-hidden rounded-2xl select-none"
         style={{
           boxShadow:
             "0 1px 3px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.10)",
@@ -78,12 +78,13 @@ export default function BeforeAfterSlider({
         <Image
           src={afterSrc}
           alt={afterLabel}
-          fill
-          className="object-cover pointer-events-none"
+          width={1600}
+          height={1000}
+          className="w-full h-auto block pointer-events-none"
           sizes="(max-width: 768px) 90vw, 60vw"
           draggable={false}
         />
-        <span className="absolute top-3 right-3 z-20 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
+        <span className="absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
           style={{
             background: "rgba(0,0,0,0.5)",
             backdropFilter: "blur(14px) saturate(180%)",
@@ -96,14 +97,15 @@ export default function BeforeAfterSlider({
 
         {/* Before (clipped layer) */}
         <div
-          className="absolute inset-0"
+          className="absolute inset-0 z-20"
           style={{ clipPath: `inset(0 ${100 - position}% 0 0)` }}
         >
           <Image
             src={beforeSrc}
             alt={beforeLabel}
-            fill
-            className="object-cover pointer-events-none"
+            width={1600}
+            height={1000}
+            className="w-full h-auto block pointer-events-none"
             sizes="(max-width: 768px) 90vw, 60vw"
             draggable={false}
           />

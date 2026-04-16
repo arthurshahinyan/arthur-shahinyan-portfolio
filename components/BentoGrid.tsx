@@ -1,9 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, Volume2, VolumeX } from "lucide-react";
 import PhotoLightbox from "./PhotoLightbox";
 import ProjectDetailModal from "./ProjectDetailModal";
 import { useDarkMode } from "./useDarkMode";
@@ -92,7 +92,7 @@ const cards: BentoCard[] = [
     title: "UX Engineer — UCI Senior Capstone",
     tag: "Microsoft · Irvine, CA",
     description:
-      "Designing Microportal, a centralized platform that streamlines how universities and Microsoft teams connect, replacing manual email-based coordination with a project matchmaking hub.",
+      "Our team was tasked with building a fully functional web app from nothing but basic wireframes handed off by Purdue UX. I took ownership of the UI overhaul — restructuring layouts, refining typography and spacing, aligning everything to Microsoft's Fluent Design System, and translating it all into production-ready Next.js from scratch.",
     bullets: [
       { label: "High-fidelity design.", text: "Transforming low-fidelity wireframes from the Purdue UX team into production-ready mockups, refining typography, color, spacing, and layout while restructuring user flows to align with Microsoft's Fluent Design System." },
       { label: "AI-assisted prototyping.", text: "Rapidly iterating from concept to interactive prototypes using AI-assisted workflows, building front-end implementations that translate design decisions into functional UI." },
@@ -107,24 +107,30 @@ const cards: BentoCard[] = [
     bgDark:
       "linear-gradient(180deg, #17171b 0%, #0c0c10 100%)",
     detail: {
-      videoSrc: "https://cdn.pixabay.com/video/2024/03/15/204306-923909579_tiny.mp4",
+      videoSrc: "/bruh.mp4",
       overview:
-        "Microportal is a university-industry collaboration hub that replaces ad-hoc email threads with structured project matchmaking. This walkthrough highlights the core flows, the design system decisions, and how the prototype translated directly into a working Next.js implementation.",
+        "Our team was tasked with building a fully functional web app from nothing but basic wireframes handed off by Purdue UX. I took ownership of the UI overhaul — restructuring layouts, refining typography and spacing, aligning everything to Microsoft's Fluent Design System, and translating it all into production-ready Next.js from scratch.",
       comparisons: [
         {
-          beforeSrc: "/wwdc-1.jpg",
-          afterSrc: "/wwdc-2.jpg",
+          beforeSrc: "/og1.png",
+          afterSrc: "/better1.png",
+          beforeLabel: "Purdue UX Handoff",
+          afterLabel: "UCI Alpha Build",
           caption: "Landing page — wireframe to production",
         },
         {
-          beforeSrc: "/wwdc-3.jpg",
-          afterSrc: "/wwdc-4.jpg",
-          caption: "Project matchmaking dashboard",
+          beforeSrc: "/og2.png",
+          afterSrc: "/better2.png",
+          beforeLabel: "Purdue UX Handoff",
+          afterLabel: "UCI Alpha Build",
+          caption: "Proposal submission flow",
         },
         {
-          beforeSrc: "/wwdc-5.jpg",
-          afterSrc: "/wwdc-6.jpg",
-          caption: "Proposal submission flow",
+          beforeSrc: "/og3.png",
+          afterSrc: "/better3.png",
+          beforeLabel: "Purdue UX Handoff",
+          afterLabel: "UCI Alpha Build",
+          caption: "Project matching dashboard",
         },
       ],
     },
@@ -146,7 +152,39 @@ const cardVariants = {
 function BentoCard({ card }: { card: BentoCard }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
+  const [cardMuted, setCardMuted] = useState(true);
+  const [videoStarted, setVideoStarted] = useState(false);
+  const firstUnmute = useRef(true);
+  const fadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const cardVideoRef = useRef<HTMLVideoElement>(null);
   const { dark: isDark } = useDarkMode();
+
+  useEffect(() => {
+    const video = cardVideoRef.current;
+    if (!video) return;
+    video.currentTime = 23;
+    video.pause();
+
+    let timer: ReturnType<typeof setTimeout>;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          timer = setTimeout(() => {
+            video.play();
+            setVideoStarted(true);
+          }, 5000);
+          observer.disconnect();
+        }
+      },
+      { threshold: 0.3 }
+    );
+    observer.observe(video);
+
+    return () => {
+      observer.disconnect();
+      clearTimeout(timer);
+    };
+  }, []);
   const hasPhotos = card.photos && card.photos.length > 0;
   const hasDetail = !!card.detail;
   const hasInlineVideo = hasDetail && !!card.detail?.videoSrc;
@@ -168,13 +206,12 @@ function BentoCard({ card }: { card: BentoCard }) {
           className={`
             bento-glow group relative rounded-3xl overflow-hidden cursor-pointer
             ${card.colSpan ?? ""} ${card.rowSpan ?? ""} ${card.mobileOrder ?? ""}
-            min-h-[420px]
             transition-all duration-300 ease-out
             hover:-translate-y-1
           `}
           style={{
-            background: cardBg,
-            border: cardBorder,
+            background: "#111",
+            border: "none",
             boxShadow: restShadow,
           }}
           onMouseEnter={(e) => {
@@ -183,53 +220,108 @@ function BentoCard({ card }: { card: BentoCard }) {
           onMouseLeave={(e) => {
             (e.currentTarget as HTMLElement).style.boxShadow = restShadow;
           }}
-          onClick={() => setDetailOpen(true)}
+          onClick={() => {
+            if (cardVideoRef.current) cardVideoRef.current.pause();
+            setDetailOpen(true);
+          }}
           role="button"
           tabIndex={0}
           onKeyDown={(e) => {
             if (e.key === "Enter" || e.key === " ") {
               e.preventDefault();
+              if (cardVideoRef.current) cardVideoRef.current.pause();
               setDetailOpen(true);
             }
           }}
           aria-label={card.title}
         >
           <video
+            ref={cardVideoRef}
             src={card.detail!.videoSrc}
             poster={card.detail!.videoPoster}
             autoPlay
-            muted
+            muted={cardMuted}
             loop
             playsInline
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-          <div
-            className="absolute inset-0 pointer-events-none"
-            style={{
-              background:
-                "linear-gradient(180deg, rgba(0,0,0,0) 60%, rgba(0,0,0,0.35) 100%)",
-            }}
-            aria-hidden="true"
+            className="w-full block"
           />
 
-          <div className="absolute bottom-5 left-1/2 -translate-x-1/2 z-10">
+          {/* Mute / Unmute */}
+          {videoStarted && <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              const v = cardVideoRef.current;
+              if (!v) return;
+              if (fadeRef.current) clearInterval(fadeRef.current);
+
+              if (cardMuted) {
+                // Unmuting — fade in
+                if (firstUnmute.current) {
+                  v.muted = false;
+                  v.volume = 1;
+                  firstUnmute.current = false;
+                } else {
+                  v.volume = 0;
+                  v.muted = false;
+                  const step = 1 / (5000 / 50);
+                  fadeRef.current = setInterval(() => {
+                    if (v.volume + step >= 1) {
+                      v.volume = 1;
+                      if (fadeRef.current) clearInterval(fadeRef.current);
+                    } else {
+                      v.volume += step;
+                    }
+                  }, 50);
+                }
+                setCardMuted(false);
+              } else {
+                // Muting — fade out
+                const step = v.volume / (5000 / 50);
+                fadeRef.current = setInterval(() => {
+                  if (v.volume - step <= 0) {
+                    v.volume = 0;
+                    v.muted = true;
+                    if (fadeRef.current) clearInterval(fadeRef.current);
+                  } else {
+                    v.volume -= step;
+                  }
+                }, 50);
+                setCardMuted(true);
+              }
+            }}
+            aria-label={cardMuted ? "Unmute video" : "Mute video"}
+            className="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            style={{
+              background: "rgba(0,0,0,0.5)",
+              backdropFilter: "blur(12px)",
+              WebkitBackdropFilter: "blur(12px)",
+              border: "1px solid rgba(255,255,255,0.15)",
+            }}
+          >
+            {cardMuted ? (
+              <VolumeX size={15} strokeWidth={2} className="text-white/80" />
+            ) : (
+              <Volume2 size={15} strokeWidth={2} className="text-white" />
+            )}
+          </button>}
+
+          <div className="absolute bottom-5 right-5 z-10">
             <button
               type="button"
               onClick={(e) => {
                 e.stopPropagation();
                 setDetailOpen(true);
               }}
-              className="inline-flex items-center gap-1.5 rounded-full px-5 py-2.5 font-sf-text text-[14px] font-semibold text-white transition hover:bg-white/20 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center rounded-full px-3 py-1.5 font-sf-text text-[12px] font-semibold text-white tracking-tight transition-all duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
               style={{
-                background: "rgba(255,255,255,0.14)",
-                border: "1px solid rgba(255,255,255,0.28)",
+                background: "rgba(0,0,0,0.42)",
                 backdropFilter: "blur(20px) saturate(180%)",
                 WebkitBackdropFilter: "blur(20px) saturate(180%)",
-                boxShadow:
-                  "0 8px 24px rgba(0,0,0,0.25), inset 0 1px 0 rgba(255,255,255,0.25)",
+                border: "1px solid rgba(255,255,255,0.22)",
               }}
             >
-              Learn More <ArrowRight size={14} strokeWidth={2.4} />
+              Learn More ›
             </button>
           </div>
         </motion.article>
@@ -242,10 +334,14 @@ function BentoCard({ card }: { card: BentoCard }) {
               tag={card.tag}
               videoSrc={card.detail!.videoSrc}
               videoPoster={card.detail!.videoPoster}
+              initialTime={cardVideoRef.current?.currentTime}
               overview={card.detail!.overview}
               bullets={card.bullets}
               comparisons={card.detail!.comparisons}
-              onClose={() => setDetailOpen(false)}
+              onClose={() => {
+                setDetailOpen(false);
+                if (cardVideoRef.current) cardVideoRef.current.play();
+              }}
             />
           )}
         </AnimatePresence>

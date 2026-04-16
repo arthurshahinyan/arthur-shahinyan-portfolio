@@ -103,6 +103,16 @@ export default function Hero() {
         >
           <a
             href="#work"
+            onClick={(e) => {
+              const target = document.querySelector("#work") as HTMLElement | null;
+              if (target) {
+                e.preventDefault();
+                window.scrollTo({
+                  top: target.getBoundingClientRect().top + window.scrollY + 36,
+                  behavior: "smooth",
+                });
+              }
+            }}
             className="
               group flex items-center gap-2
               rounded-full bg-[#0071e3] px-8 py-3
