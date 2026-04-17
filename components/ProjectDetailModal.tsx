@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { motion } from "framer-motion";
-import { X, Volume2, VolumeX } from "lucide-react";
+import { X, Volume2, VolumeX, Maximize, Minimize, Play, Pause } from "lucide-react";
 import BeforeAfterSlider from "./BeforeAfterSlider";
 
 interface Comparison {
@@ -39,10 +40,21 @@ export default function ProjectDetailModal({
   onClose,
 }: ProjectDetailModalProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
+  const videoContainerRef = useRef<HTMLDivElement>(null);
   const timelineRef = useRef<HTMLDivElement>(null);
   const [muted, setMuted] = useState(true);
+  const [paused, setPaused] = useState(false);
   const [progress, setProgress] = useState(0);
   const [isScrubbing, setIsScrubbing] = useState(false);
+  const [isFullscreen, setIsFullscreen] = useState(false);
+  const [hoverProgress, setHoverProgress] = useState<number | null>(null);
+  const trackRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const onChange = () => setIsFullscreen(!!document.fullscreenElement);
+    document.addEventListener("fullscreenchange", onChange);
+    return () => document.removeEventListener("fullscreenchange", onChange);
+  }, []);
 
   useEffect(() => {
     const prev = document.body.style.overflow;
@@ -114,7 +126,7 @@ export default function ProjectDetailModal({
         animate={{ y: 0, opacity: 1, scale: 1 }}
         exit={{ y: 40, opacity: 0, scale: 0.98 }}
         transition={{ duration: 0.4, ease: [0.22, 1, 0.36, 1] }}
-        className="relative my-8 w-full max-w-4xl overflow-hidden rounded-3xl bg-[#f5f5f7] dark:bg-[#1c1c1e]"
+        className="relative my-8 w-full max-w-4xl rounded-3xl bg-[#f5f5f7] dark:bg-[#1c1c1e]"
         style={{
           boxShadow:
             "0 32px 96px rgba(0,0,0,0.32), 0 12px 32px rgba(0,0,0,0.18)",
@@ -122,14 +134,23 @@ export default function ProjectDetailModal({
         }}
         onClick={(e) => e.stopPropagation()}
       >
-        {/* Close button */}
-        <button
-          onClick={onClose}
-          aria-label="Close"
-          className="modal-close absolute top-5 left-5 z-20 flex h-9 w-9 items-center justify-center rounded-full border border-black/[0.08] bg-white/80 shadow-[0_2px_8px_rgba(0,0,0,0.12)] backdrop-blur hover:bg-white transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] dark:border-white/15 dark:bg-[#1c1c1e]/85 dark:hover:bg-[#2c2c2e] dark:shadow-[0_2px_10px_rgba(0,0,0,0.5)]"
-        >
-          <X size={16} strokeWidth={2.2} className="text-[#1d1d1f] dark:text-white" />
-        </button>
+        {/* Close button — sticky within scrolling modal */}
+        <div className="sticky top-0 z-20 pointer-events-none" style={{ height: 0 }}>
+          <button
+            onClick={onClose}
+            aria-label="Close"
+            className="pointer-events-auto modal-close absolute top-5 left-5 flex h-9 w-9 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+            style={{
+              background: "rgba(60,60,67,0.4)",
+              backdropFilter: "blur(40px) saturate(200%)",
+              WebkitBackdropFilter: "blur(40px) saturate(200%)",
+              border: "1px solid rgba(255,255,255,0.18)",
+              boxShadow: "0 2px 12px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.2), inset 0 -0.5px 0 rgba(0,0,0,0.05)",
+            }}
+          >
+            <X size={16} strokeWidth={2.2} className="text-white/90" />
+          </button>
+        </div>
 
         {/* Header */}
         <div className="px-8 pt-[70px] pb-8 md:px-12 md:pt-[86px] md:pb-10">
@@ -152,7 +173,8 @@ export default function ProjectDetailModal({
         {videoSrc && (
           <div className="px-8 md:px-12">
             <div
-              className="group/video relative w-full overflow-hidden rounded-2xl"
+              ref={videoContainerRef}
+              className="group/video relative w-full overflow-hidden rounded-2xl flex items-center justify-center bg-black"
               style={{
                 boxShadow:
                   "0 1px 3px rgba(0,0,0,0.08), 0 16px 40px rgba(0,0,0,0.14)",
@@ -166,8 +188,26 @@ export default function ProjectDetailModal({
                 muted={muted}
                 loop
                 playsInline
-                className="w-full object-cover rounded-2xl"
+                onClick={() => {
+                  // Disable pause on mobile (non-fullscreen)
+                  if (window.innerWidth < 768 && !isFullscreen) return;
+                  const v = videoRef.current;
+                  if (!v) return;
+                  if (v.paused) { v.play(); setPaused(false); }
+                  else { v.pause(); setPaused(true); }
+                }}
+                className="w-full object-contain rounded-2xl max-h-screen cursor-pointer md:cursor-pointer"
               />
+              {/* Pause indicator — Apple style (hidden on mobile unless fullscreen) */}
+              {paused && (
+                <div className="absolute inset-0 hidden md:flex items-center justify-center pointer-events-none z-10">
+                  <svg width="72" height="72" viewBox="0 0 72 72" fill="none" style={{ filter: "drop-shadow(0 2px 12px rgba(0,0,0,0.4))" }}>
+                    <path d="M26 16L58 36L26 56V16Z" fill="white" fillOpacity="0.9" />
+                  </svg>
+                </div>
+              )}
+
+              {/* Mute */}
               <button
                 onClick={() => {
                   setMuted((m) => {
@@ -176,62 +216,123 @@ export default function ProjectDetailModal({
                   });
                 }}
                 aria-label={muted ? "Unmute video" : "Mute video"}
-                className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover/video:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
                 style={{
-                  background: "rgba(0,0,0,0.5)",
-                  backdropFilter: "blur(12px)",
-                  WebkitBackdropFilter: "blur(12px)",
-                  border: "1px solid rgba(255,255,255,0.15)",
+                  background: "rgba(142,142,147,0.35)",
+                  backdropFilter: "blur(40px) saturate(180%)",
+                  WebkitBackdropFilter: "blur(40px) saturate(180%)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
                 }}
               >
                 {muted ? (
-                  <VolumeX size={15} strokeWidth={2} className="text-white/80" />
+                  <VolumeX size={15} strokeWidth={2} className="text-white/70" />
                 ) : (
-                  <Volume2 size={15} strokeWidth={2} className="text-white" />
+                  <Volume2 size={15} strokeWidth={2} className="text-white/90" />
                 )}
               </button>
 
-              {/* visionOS-inspired timeline */}
+              {/* Fullscreen */}
+              <button
+                onClick={() => {
+                  if (isFullscreen) {
+                    document.exitFullscreen?.();
+                  } else {
+                    const v = videoRef.current;
+                    const container = videoContainerRef.current;
+                    // iOS Safari doesn't support requestFullscreen on divs — use video element
+                    if (v && typeof (v as HTMLVideoElement & { webkitEnterFullscreen?: () => void }).webkitEnterFullscreen === "function") {
+                      (v as HTMLVideoElement & { webkitEnterFullscreen: () => void }).webkitEnterFullscreen();
+                    } else {
+                      container?.requestFullscreen?.();
+                    }
+                  }
+                }}
+                aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
+                className="absolute top-3 left-3 z-10 flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover/video:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
+                style={{
+                  background: "rgba(142,142,147,0.35)",
+                  backdropFilter: "blur(40px) saturate(180%)",
+                  WebkitBackdropFilter: "blur(40px) saturate(180%)",
+                  border: "1px solid rgba(255,255,255,0.12)",
+                  boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
+                }}
+              >
+                {isFullscreen ? (
+                  <Minimize size={14} strokeWidth={2} className="text-black" />
+                ) : (
+                  <Maximize size={14} strokeWidth={2} className="text-black" />
+                )}
+              </button>
+
+              {/* Timeline — Apple-style scrubber */}
               <div
                 ref={timelineRef}
                 onPointerDown={onPointerDown}
-                className="group/tl absolute bottom-[5%] left-1/2 -translate-x-1/2 z-10 w-[85%] max-w-lg cursor-pointer select-none touch-none py-3 opacity-0 group-hover/video:opacity-100 transition-opacity duration-300"
+                className="absolute bottom-4 left-1/2 -translate-x-1/2 z-10 w-[92%] cursor-pointer select-none touch-none opacity-0 group-hover/video:opacity-100 transition-opacity duration-300"
               >
-                {/* Track — liquid glass, grows on hover */}
+                {/* Frosted pill container */}
                 <div
-                  className="relative h-[5px] hover:h-[9px] rounded-full transition-all duration-300 ease-[cubic-bezier(0.34,1.56,0.64,1)]"
+                  className="relative rounded-full px-3 py-2.5 flex items-center transition-all duration-300 hover:scale-[1.02]"
                   style={{
-                    background: "rgba(255,255,255,0.18)",
-                    backdropFilter: "blur(30px) saturate(200%)",
-                    WebkitBackdropFilter: "blur(30px) saturate(200%)",
-                    boxShadow: "0 2px 8px rgba(0,0,0,0.4), 0 4px 16px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.2)",
+                    background: "rgba(142,142,147,0.35)",
+                    backdropFilter: "blur(40px) saturate(180%)",
+                    WebkitBackdropFilter: "blur(40px) saturate(180%)",
+                    border: "1px solid rgba(255,255,255,0.12)",
+                    boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
+                  }}
+                  onMouseEnter={(e) => {
+                    (e.currentTarget as HTMLElement).style.background = "rgba(142,142,147,0.5)";
+                    (e.currentTarget as HTMLElement).style.boxShadow = "0 0 16px rgba(255,255,255,0.15), 0 2px 8px rgba(0,0,0,0.3), inset 0 0.5px 0 rgba(255,255,255,0.18)";
+                    (e.currentTarget as HTMLElement).style.border = "1px solid rgba(255,255,255,0.22)";
+                  }}
+                  onMouseMove={(e) => {
+                    const track = trackRef.current;
+                    if (!track) return;
+                    const rect = track.getBoundingClientRect();
+                    const ratio = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+                    setHoverProgress((prev) => {
+                      if (prev === null) return ratio;
+                      return prev + (ratio - prev) * 0.3;
+                    });
+                  }}
+                  onMouseLeave={(e) => {
+                    setHoverProgress(null);
+                    (e.currentTarget as HTMLElement).style.background = "rgba(142,142,147,0.35)";
+                    (e.currentTarget as HTMLElement).style.boxShadow = "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)";
+                    (e.currentTarget as HTMLElement).style.border = "1px solid rgba(255,255,255,0.12)";
                   }}
                 >
-                  {/* Progress fill */}
+                  {/* Track */}
                   <div
-                    className="absolute inset-y-0 left-0 rounded-full"
-                    style={{
-                      width: `${progress * 100}%`,
-                      background: "rgba(255,255,255,0.95)",
-                      boxShadow: "0 0 10px rgba(255,255,255,0.4), 0 0 4px rgba(255,255,255,0.6)",
-                      transition: isScrubbing ? "none" : "width 0.15s linear",
-                    }}
-                  />
+                    ref={trackRef}
+                    className="relative w-full h-[3px] rounded-full bg-white/20"
+                  >
+                    {/* Hover preview glow — lightsaber effect */}
+                    {hoverProgress !== null && hoverProgress > progress && (
+                      <div
+                        className="absolute inset-y-0 rounded-full pointer-events-none"
+                        style={{
+                          left: `${progress * 100}%`,
+                          width: `${(hoverProgress - progress) * 100}%`,
+                          background: "linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.6))",
+                          boxShadow: "0 0 8px rgba(255,255,255,0.4), 0 0 16px rgba(255,255,255,0.2)",
+                          transition: "width 0.15s cubic-bezier(0.22,1,0.36,1), left 0.15s cubic-bezier(0.22,1,0.36,1)",
+                        }}
+                      />
+                    )}
+                    {/* Filled */}
+                    <div
+                      className="absolute inset-y-0 left-0 rounded-full bg-white/90"
+                      style={{
+                        width: `${progress * 100}%`,
+                        transition: isScrubbing ? "none" : "width 0.1s linear",
+                      }}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
-        )}
-
-        {/* Overview */}
-        {overview && (
-          <div className="px-8 md:px-12 pt-10">
-            <h3 className="mb-3 font-sf-text text-[12px] font-semibold uppercase tracking-[0.12em] text-[#86868b]">
-              Overview
-            </h3>
-            <p className="font-sf-text text-[17px] leading-relaxed text-[#3a3a3c] dark:text-[#a1a1a6] max-w-2xl">
-              {overview}
-            </p>
           </div>
         )}
 

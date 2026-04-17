@@ -19,9 +19,14 @@ export function useDarkMode() {
 
   return {
     dark,
-    toggle: () => document.documentElement.classList.toggle("dark"),
+    toggle: () => {
+      const next = !document.documentElement.classList.contains("dark");
+      document.documentElement.classList.toggle("dark", next);
+      localStorage.setItem("theme", next ? "dark" : "light");
+    },
     setDark: (v: boolean) => {
       document.documentElement.classList.toggle("dark", v);
+      localStorage.setItem("theme", v ? "dark" : "light");
     },
   };
 }

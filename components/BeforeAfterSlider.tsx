@@ -33,6 +33,7 @@ export default function BeforeAfterSlider({
   useEffect(() => {
     if (!dragging) return;
     const onMove = (e: MouseEvent | TouchEvent) => {
+      if ("touches" in e) e.preventDefault();
       const clientX =
         "touches" in e ? e.touches[0].clientX : (e as MouseEvent).clientX;
       updateFromClientX(clientX);
@@ -59,7 +60,7 @@ export default function BeforeAfterSlider({
     <figure className="w-full">
       <div
         ref={containerRef}
-        className="group relative w-full overflow-hidden rounded-2xl select-none"
+        className="group relative w-full overflow-hidden rounded-2xl select-none cursor-default"
         style={{
           boxShadow:
             "0 1px 3px rgba(0,0,0,0.08), 0 12px 32px rgba(0,0,0,0.10)",
@@ -86,10 +87,11 @@ export default function BeforeAfterSlider({
         />
         <span className="absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
           style={{
-            background: "rgba(0,0,0,0.5)",
-            backdropFilter: "blur(14px) saturate(180%)",
-            WebkitBackdropFilter: "blur(14px) saturate(180%)",
+            background: "rgba(142,142,147,0.35)",
+            backdropFilter: "blur(40px) saturate(200%)",
+            WebkitBackdropFilter: "blur(40px) saturate(200%)",
             border: "1px solid rgba(255,255,255,0.2)",
+            boxShadow: "0 2px 8px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.15)",
           }}
         >
           {afterLabel}
@@ -121,14 +123,18 @@ export default function BeforeAfterSlider({
           </span>
         </div>
 
-        {/* Divider + handle */}
+        {/* Divider — frosted glass line */}
         <div
-          className="absolute inset-y-0 z-30 w-px bg-white/90 pointer-events-none"
+          className="absolute inset-y-0 z-30 w-[2px] pointer-events-none"
           style={{
             left: `${position}%`,
-            boxShadow: "0 0 0 1px rgba(0,0,0,0.15), 0 0 24px rgba(0,0,0,0.25)",
+            background: "rgba(255,255,255,0.5)",
+            backdropFilter: "blur(8px)",
+            WebkitBackdropFilter: "blur(8px)",
+            boxShadow: "0 0 12px rgba(255,255,255,0.3), 0 0 0 0.5px rgba(255,255,255,0.6)",
           }}
         />
+        {/* Handle — liquid glass pill */}
         <button
           type="button"
           role="slider"
@@ -146,18 +152,20 @@ export default function BeforeAfterSlider({
             e.stopPropagation();
             setDragging(true);
           }}
-          className="absolute top-1/2 z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full bg-white/95 backdrop-blur focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] cursor-ew-resize"
+          className="absolute top-1/2 z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full cursor-ew-resize focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
           style={{
             left: `${position}%`,
-            boxShadow:
-              "0 2px 8px rgba(0,0,0,0.2), 0 12px 32px rgba(0,0,0,0.18)",
-            border: "1px solid rgba(0,0,0,0.1)",
+            background: "rgba(142,142,147,0.35)",
+            backdropFilter: "blur(40px) saturate(200%)",
+            WebkitBackdropFilter: "blur(40px) saturate(200%)",
+            border: "1px solid rgba(255,255,255,0.25)",
+            boxShadow: "0 4px 16px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.3), inset 0 -0.5px 0 rgba(0,0,0,0.08)",
           }}
         >
           <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
             <path
               d="M5 2L1 7L5 12M13 2L17 7L13 12"
-              stroke="#1d1d1f"
+              stroke="rgba(255,255,255,0.9)"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"

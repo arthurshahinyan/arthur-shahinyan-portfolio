@@ -6,11 +6,12 @@ import { motion, AnimatePresence } from "framer-motion";
 import { X, ChevronLeft, ChevronRight, Search, Minimize2 } from "lucide-react";
 
 const glassBtn: React.CSSProperties = {
-  background: "rgba(60,60,60,0.45)",
-  backdropFilter: "blur(20px) saturate(160%)",
-  WebkitBackdropFilter: "blur(20px) saturate(160%)",
-  border: "1px solid rgba(255,255,255,0.18)",
+  background: "rgba(142,142,147,0.35)",
+  backdropFilter: "blur(40px) saturate(200%)",
+  WebkitBackdropFilter: "blur(40px) saturate(200%)",
+  border: "1px solid rgba(255,255,255,0.2)",
   borderRadius: "9999px",
+  boxShadow: "0 2px 8px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.2), inset 0 -0.5px 0 rgba(0,0,0,0.08)",
 };
 
 interface PhotoLightboxProps {
@@ -20,7 +21,10 @@ interface PhotoLightboxProps {
   onClose: () => void;
 }
 
-const MAG_RADIUS = 260;
+const MAG_RADIUS_DESKTOP = 260;
+const MAG_RADIUS_MOBILE = 160;
+// Reference desktop image width used to scale dx/dy offsets proportionally
+const REF_WIDTH = 800;
 const MAG_FACTOR = 4.2;
 const MAG_FREEZE_MS = 2_000;
 // Lens is suppressed whenever the cursor comes within this many px of any
@@ -38,7 +42,7 @@ const MAG_DEFAULT_POS_BY_INDEX: Record<
   { x: number; y: number; dx: number; dy: number }
 > = {
   0: { x: 0.5, y: 0.38, dx: 50, dy: 0 },
-  1: { x: 0.5, y: 0.42, dx: 90, dy: -100 },
+  1: { x: 0.5, y: 0.42, dx: 135, dy: -145 },
   3: { x: 0.5, y: 0.5, dx: 0, dy: -10 },
 };
 
@@ -62,6 +66,15 @@ export default function PhotoLightbox({ photos, captions, initialIndex, onClose 
   const thumbRef = useRef<HTMLDivElement>(null);
   const touchStartX = useRef(0);
   const lastWheelTime = useRef(0);
+
+  // Responsive magnifier radius
+  const [magRadius, setMagRadius] = useState(MAG_RADIUS_DESKTOP);
+  useEffect(() => {
+    const update = () => setMagRadius(window.innerWidth < 768 ? MAG_RADIUS_MOBILE : MAG_RADIUS_DESKTOP);
+    update();
+    window.addEventListener("resize", update);
+    return () => window.removeEventListener("resize", update);
+  }, []);
 
   // Magnifier state
   const [magnifierOn, setMagnifierOn] = useState(false);
@@ -89,9 +102,10 @@ export default function PhotoLightbox({ photos, captions, initialIndex, onClose 
     imgSizeRef.current = { w: rect.width, h: rect.height };
     const def =
       MAG_DEFAULT_POS_BY_INDEX[current] ?? { x: 0.5, y: 0.5, dx: 0, dy: 0 };
+    const scale = rect.width / REF_WIDTH;
     setMagPos({
-      x: rect.width * def.x + def.dx,
-      y: rect.height * def.y + def.dy,
+      x: rect.width * def.x + def.dx * scale,
+      y: rect.height * def.y + def.dy * scale,
     });
     setMagFrozen(true);
     const id = setTimeout(() => setMagFrozen(false), MAG_FREEZE_MS);
@@ -266,10 +280,10 @@ export default function PhotoLightbox({ photos, captions, initialIndex, onClose 
                 transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
                 className="absolute pointer-events-none"
                 style={{
-                  left: magPos.x - MAG_RADIUS,
-                  top: magPos.y - MAG_RADIUS,
-                  width: MAG_RADIUS * 2,
-                  height: MAG_RADIUS * 2,
+                  left: magPos.x - magRadius,
+                  top: magPos.y - magRadius,
+                  width: magRadius * 2,
+                  height: magRadius * 2,
                   borderRadius: "50%",
                   overflow: "hidden",
                   zIndex: 20,
@@ -291,7 +305,7 @@ export default function PhotoLightbox({ photos, captions, initialIndex, onClose 
                     backgroundImage: `url(${photos[current]})`,
                     backgroundRepeat: "no-repeat",
                     backgroundSize: `${imgSizeRef.current.w * MAG_FACTOR}px ${imgSizeRef.current.h * MAG_FACTOR}px`,
-                    backgroundPosition: `${-(magPos.x * MAG_FACTOR - MAG_RADIUS)}px ${-(magPos.y * MAG_FACTOR - MAG_RADIUS)}px`,
+                    backgroundPosition: `${-(magPos.x * MAG_FACTOR - magRadius)}px ${-(magPos.y * MAG_FACTOR - magRadius)}px`,
                     filter: "url(#liquid-lens) saturate(115%)",
                   }}
                 />

@@ -4,6 +4,18 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
+function useIsMobile(breakpoint = 768) {
+  const [mobile, setMobile] = useState(false);
+  useEffect(() => {
+    const mq = window.matchMedia(`(max-width: ${breakpoint - 1}px)`);
+    setMobile(mq.matches);
+    const handler = (e: MediaQueryListEvent) => setMobile(e.matches);
+    mq.addEventListener("change", handler);
+    return () => mq.removeEventListener("change", handler);
+  }, [breakpoint]);
+  return mobile;
+}
+
 const roles = ["Designer.", "Developer.", "UX Researcher.", "Technician.", "Creative.", "Nerd."];
 
 const INITIAL_HOLD_MS = 5000;
@@ -76,6 +88,11 @@ const fadeUp = {
 };
 
 export default function About() {
+  const mobile = useIsMobile();
+  const vp = mobile ? undefined : { once: true, margin: "-80px" as const };
+  const inView = mobile ? undefined : ("show" as const);
+  const anim = mobile ? "show" : undefined;
+
   return (
     <section
       id="about"
@@ -86,8 +103,9 @@ export default function About() {
       <motion.p
         variants={fadeUp}
         initial="hidden"
-        whileInView="show"
-        viewport={{ once: true, margin: "-80px" }}
+        animate={anim}
+        whileInView={inView}
+        viewport={vp}
         className="mb-12 font-sf-text text-[12px] font-semibold uppercase tracking-[0.12em] text-[#aeaeb2]"
       >
         About
@@ -99,8 +117,9 @@ export default function About() {
           variants={fadeUp}
           custom={0}
           initial="hidden"
-          whileInView="show"
-          viewport={{ once: true, margin: "-80px" }}
+          animate={anim}
+          whileInView={inView}
+          viewport={vp}
           className="flex justify-center md:justify-start"
         >
           <div className="relative">
@@ -136,8 +155,9 @@ export default function About() {
             variants={fadeUp}
             custom={1}
             initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
+            animate={anim}
+            whileInView={inView}
+            viewport={vp}
             className="font-sf-display font-bold tracking-tight text-[#1d1d1f] text-4xl md:text-5xl leading-[1.08] mb-6"
           >
             I&apos;m a <CyclingRole />
@@ -151,8 +171,9 @@ export default function About() {
             variants={fadeUp}
             custom={2}
             initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
+            animate={anim}
+            whileInView={inView}
+            viewport={vp}
             className="space-y-4 mb-8"
           >
             <p className="font-sf-text text-[17px] font-normal leading-relaxed text-[#6e6e73]">
@@ -173,8 +194,9 @@ export default function About() {
             variants={fadeUp}
             custom={3}
             initial="hidden"
-            whileInView="show"
-            viewport={{ once: true, margin: "-80px" }}
+            animate={anim}
+            whileInView={inView}
+            viewport={vp}
             className="flex flex-wrap gap-2"
           >
             {skills.map((skill, i) => {
@@ -187,8 +209,9 @@ export default function About() {
                   custom={3 + i * 0.3}
                   variants={fadeUp}
                   initial="hidden"
-                  whileInView="show"
-                  viewport={{ once: true }}
+                  animate={anim}
+                  whileInView={inView}
+                  viewport={vp}
                   className={classes}
                   data-brand={skill.brand}
                   {...(skill.href

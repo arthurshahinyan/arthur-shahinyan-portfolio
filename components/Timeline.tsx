@@ -8,6 +8,7 @@ import { useDarkMode } from "./useDarkMode";
 interface TimelineEntry {
   company: string;
   role: string;
+  subtitle?: string;
   dates: string;
   location: string;
   summary: string;
@@ -21,12 +22,12 @@ const entries: TimelineEntry[] = [
     role: "Technical Expert",
     dates: "Feb 2026 – Present",
     location: "Costa Mesa, CA",
-    summary: "Owning the end-to-end customer repair and support experience.",
+    summary: "Certified Apple technician performing device repairs.",
     current: true,
     logo: "apple",
   },
   {
-    company: "Microsoft",
+    company: "Microsoft / UCI",
     role: "UX Engineer (Capstone)",
     dates: "Jan 2026 – Present",
     location: "Irvine, CA",
@@ -35,11 +36,11 @@ const entries: TimelineEntry[] = [
     logo: "microsoft",
   },
   {
-    company: "UC Irvine",
-    role: "Informatics B.S. | School of Information and Computer Sciences",
+    company: "Informatics, B.S.",
+    role: "UC Irvine - School of ICS",
     dates: "Sep 2022 – Jun 2026",
     location: "Irvine, CA",
-    summary: "Achieved honor roll as a transfer student with a focus on HCI. Member of the Armenian Student Association.",
+    summary: "Achieved honor roll as a transfer student with a focus on HCI.\nMember of the Armenian Student Association.",
     current: true,
     logo: "uci",
   },
@@ -47,8 +48,8 @@ const entries: TimelineEntry[] = [
     company: "Apple",
     role: "UX Designer Career Experience",
     dates: "Jun 2025 – Nov 2025",
-    location: "Cupertino, CA",
-    summary: "Delivered production-ready UX/UI solutions for Apple's Supply Chain, Operations, and Business Systems teams.",
+    location: "Cupertino, CA — 40hrs/week",
+    summary: "Delivered production-ready UX/UI solutions for Apple's Supply Chain.",
     logo: "apple",
   },
   {
@@ -56,7 +57,7 @@ const entries: TimelineEntry[] = [
     role: "Technical Specialist",
     dates: "Apr 2024 – Feb 2026",
     location: "Newport Beach, CA",
-    summary: "Device diagnostics, hardware and software troubleshooting across iPhone, iPad, Apple Watch, Apple Vision Pro, and AirPods.",
+    summary: "Device diagnostics and troubleshooting across iPhone, iPad, Apple Watch, Apple Vision Pro, and AirPods.",
     logo: "apple",
   },
   {
@@ -72,12 +73,12 @@ const entries: TimelineEntry[] = [
     role: "Specialist",
     dates: "Sep 2021 – Apr 2024",
     location: "Glendale, CA",
-    summary: "Guided customers through the Apple shopping experience; consistently achieved 40+ NPS promoters.",
+    summary: "Began in sales, achieving 40+ NPS promoters quarterly.",
     logo: "apple",
   },
   {
-    company: "Glendale Community College",
-    role: "Pre-Transfer Studies",
+    company: "#throwbackthursday",
+    role: "Glendale CC",
     dates: "Sep 2021 – Jun 2024",
     location: "Glendale, CA",
     summary: "We were a little lost, but thats how every great journey begins.",
@@ -151,7 +152,7 @@ export default function Timeline() {
 
               {/* Card */}
               <div
-                className="relative rounded-2xl p-5 pr-20 bg-white border border-[#e8e8ed] transition-all duration-200 hover:-translate-y-0.5 min-w-0"
+                className="relative rounded-2xl p-5 pr-12 md:pr-20 bg-white border border-[#e8e8ed] transition-all duration-200 hover:-translate-y-0.5 min-w-0"
                 style={{ boxShadow: "0 1px 8px rgba(0,0,0,0.04)" }}
                 onMouseEnter={(e) => {
                   (e.currentTarget as HTMLElement).style.boxShadow =
@@ -172,6 +173,11 @@ export default function Timeline() {
                   <div className="font-sf-display font-semibold text-[17px] text-[#1d1d1f] tracking-tight leading-snug">
                     {entry.role}
                   </div>
+                  {entry.subtitle && (
+                    <div className="font-sf-text text-[14px] text-[#86868b] leading-snug">
+                      {entry.subtitle}
+                    </div>
+                  )}
                   <div className="font-sf-text text-[15px] text-[#6e6e73] leading-snug">
                     {entry.company}
                   </div>
@@ -188,7 +194,7 @@ export default function Timeline() {
                   </span>
                 </div>
 
-                <p className="font-sf-text text-[15px] leading-relaxed text-[#6e6e73]">
+                <p className="font-sf-text text-[15px] leading-relaxed text-[#6e6e73] whitespace-pre-line">
                   {entry.summary}
                 </p>
 
@@ -209,11 +215,11 @@ export default function Timeline() {
                 {entry.logo === "microsoft" && (
                   <span className="absolute right-5 bottom-5" aria-hidden="true">
                     <Image
-                      src="/500px-Microsoft_logo.svg.png"
+                      src="/microdark.png"
                       alt=""
-                      width={20}
-                      height={20}
-                      className="object-contain"
+                      width={22}
+                      height={22}
+                      className={`object-contain ${dark ? "" : "contrast-[1.4] drop-shadow-[0_0_1px_rgba(0,0,0,0.3)]"}`}
                     />
                   </span>
                 )}

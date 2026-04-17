@@ -163,7 +163,7 @@ export default function Hero() {
               className="inline-block max-w-0 overflow-hidden opacity-0 transition-all duration-300 ease-out group-hover:max-w-[1.5em] group-hover:opacity-100 group-hover:ml-1"
               aria-hidden="true"
             >
-              👀
+              <img src="/emoji-eyes.png" alt="👀" className="inline h-[1em] w-[1em] align-middle" draggable={false} />
             </span>
           </a>
         </motion.div>
@@ -192,7 +192,7 @@ export default function Hero() {
           transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
           style={{ opacity: scrolled ? 1 : 0.85 }}
           className="text-[28px] transition-opacity duration-300"
-        >👇</motion.span>
+        ><img src="/emoji-point-down.png" alt="👇" className="inline h-[28px] w-[28px] align-middle" draggable={false} /></motion.span>
       </motion.button>
     </section>
   );

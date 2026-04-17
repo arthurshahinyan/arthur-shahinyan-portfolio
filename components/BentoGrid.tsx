@@ -47,7 +47,7 @@ const cards: BentoCard[] = [
     description:
       "I shipped two complex supply chain applications, from blank Sketch files to final production. I conducted user research, experimented with information architecture, designed wireframes, and continuously iterated on them. I then worked alongside other designers, engineering, and management to keep workflows lean, design consistent, and technical feasibility in mind.",
     bullets: [
-      { label: "Generative AI.", text: "Designed AI features to reduce decision fatigue and increase efficiency. On the developer side, I transformed my static Sketch mockups clickable, interactive prototypes using Gemini." },
+      { label: "Generative AI.", text: "Designed AI features to reduce decision fatigue and increase efficiency. On the developer side, I transformed my static Sketch mockups into clickable, interactive prototypes using Gemini." },
       { label: "Mentorship.", text: "Led a call of designers, engineers, and managers through my generative AI workflow and did a final presentation on my biggest learnings." },
       { label: "Brand identity.", text: "I also designed multiple logos and a full visual identity for a brand new product." },
     ],
@@ -92,11 +92,11 @@ const cards: BentoCard[] = [
     title: "UX Engineer — UCI Senior Capstone",
     tag: "Microsoft · Irvine, CA",
     description:
-      "Our team was tasked with building a fully functional web app from nothing but basic wireframes handed off by Purdue UX. I took ownership of the UI overhaul — restructuring layouts, refining typography and spacing, aligning everything to Microsoft's Fluent Design System, and translating it all into production-ready Next.js from scratch.",
+      "Microportal is a platform that connects universities and Microsoft teams for project collaboration, replacing scattered email threads with structured matchmaking. My team at UCI was tasked with building a fully functional web app from nothing but basic wireframes handed off by Purdue UX. I spearheaded Copilot integration as a feature, and took ownership of the UI overhaul — restructuring layouts, refining typography and spacing, aligning everything to Microsoft's Fluent Design System, and translating it all into production-ready Next.js from scratch.",
     bullets: [
       { label: "High-fidelity design.", text: "Transforming low-fidelity wireframes from the Purdue UX team into production-ready mockups, refining typography, color, spacing, and layout while restructuring user flows to align with Microsoft's Fluent Design System." },
       { label: "AI-assisted prototyping.", text: "Rapidly iterating from concept to interactive prototypes using AI-assisted workflows, building front-end implementations that translate design decisions into functional UI." },
-      { label: "Cross-team collaboration.", text: "Collaborating with Microsoft partners throughout the project lifecycle, incorporating feedback and preparing an elevator pitch for presentation at an Irvine expo." },
+      { label: "Cross-team collaboration.", text: "Working directly with Microsoft partners throughout the project lifecycle, aligning with stakeholders on AI-powered features and preparing an elevator pitch for presentation at an Irvine expo." },
     ],
     logo: "microsoft",
     isGlass: true,
@@ -109,7 +109,7 @@ const cards: BentoCard[] = [
     detail: {
       videoSrc: "/bruh.mp4",
       overview:
-        "Our team was tasked with building a fully functional web app from nothing but basic wireframes handed off by Purdue UX. I took ownership of the UI overhaul — restructuring layouts, refining typography and spacing, aligning everything to Microsoft's Fluent Design System, and translating it all into production-ready Next.js from scratch.",
+        "Microportal is a platform that connects universities and Microsoft teams for project collaboration, replacing scattered email threads with structured matchmaking. Our team was tasked with building a fully functional web app from nothing but basic wireframes handed off by Purdue UX. I spearheaded Copilot integration as a feature, and took ownership of the UI overhaul — restructuring layouts, refining typography and spacing, aligning everything to Microsoft's Fluent Design System, and translating it all into production-ready Next.js from scratch.",
       comparisons: [
         {
           beforeSrc: "/og1.png",
@@ -157,6 +157,7 @@ function BentoCard({ card }: { card: BentoCard }) {
   const firstUnmute = useRef(true);
   const fadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const cardVideoRef = useRef<HTMLVideoElement>(null);
+  const cardContainerRef = useRef<HTMLDivElement>(null);
   const { dark: isDark } = useDarkMode();
 
   useEffect(() => {
@@ -204,7 +205,7 @@ function BentoCard({ card }: { card: BentoCard }) {
         <motion.article
           variants={cardVariants}
           className={`
-            bento-glow group relative rounded-3xl overflow-hidden cursor-pointer
+            bento-glow-microsoft group relative rounded-3xl cursor-pointer overflow-visible
             ${card.colSpan ?? ""} ${card.rowSpan ?? ""} ${card.mobileOrder ?? ""}
             transition-all duration-300 ease-out
             hover:-translate-y-1
@@ -235,6 +236,7 @@ function BentoCard({ card }: { card: BentoCard }) {
           }}
           aria-label={card.title}
         >
+          <div ref={cardContainerRef} className="relative w-full h-full flex items-center justify-center bg-black rounded-3xl overflow-hidden">
           <video
             ref={cardVideoRef}
             src={card.detail!.videoSrc}
@@ -243,11 +245,11 @@ function BentoCard({ card }: { card: BentoCard }) {
             muted={cardMuted}
             loop
             playsInline
-            className="w-full block"
+            className="w-full block max-h-screen object-contain"
           />
 
           {/* Mute / Unmute */}
-          {videoStarted && <button
+          <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
@@ -291,20 +293,21 @@ function BentoCard({ card }: { card: BentoCard }) {
               }
             }}
             aria-label={cardMuted ? "Unmute video" : "Mute video"}
-            className="absolute top-4 right-4 z-10 flex h-8 w-8 items-center justify-center rounded-full transition-all duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+            className="absolute top-4 right-4 z-10 hidden md:flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
             style={{
-              background: "rgba(0,0,0,0.5)",
-              backdropFilter: "blur(12px)",
-              WebkitBackdropFilter: "blur(12px)",
-              border: "1px solid rgba(255,255,255,0.15)",
+              background: "rgba(142,142,147,0.35)",
+              backdropFilter: "blur(40px) saturate(180%)",
+              WebkitBackdropFilter: "blur(40px) saturate(180%)",
+              border: "1px solid rgba(255,255,255,0.12)",
+              boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
             }}
           >
             {cardMuted ? (
-              <VolumeX size={15} strokeWidth={2} className="text-white/80" />
+              <VolumeX size={15} strokeWidth={2} className="text-white/70" />
             ) : (
-              <Volume2 size={15} strokeWidth={2} className="text-white" />
+              <Volume2 size={15} strokeWidth={2} className="text-white/90" />
             )}
-          </button>}
+          </button>
 
           <div className="absolute bottom-5 right-5 z-10">
             <button
@@ -313,7 +316,7 @@ function BentoCard({ card }: { card: BentoCard }) {
                 e.stopPropagation();
                 setDetailOpen(true);
               }}
-              className="inline-flex items-center rounded-full px-3 py-1.5 font-sf-text text-[12px] font-semibold text-white tracking-tight transition-all duration-200 hover:scale-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-white"
+              className="inline-flex items-center rounded-full px-3 py-1.5 font-sf-text text-[12px] font-semibold text-white tracking-tight transition-all duration-200 hover:scale-105 focus:outline-none"
               style={{
                 background: "rgba(0,0,0,0.42)",
                 backdropFilter: "blur(20px) saturate(180%)",
@@ -321,8 +324,9 @@ function BentoCard({ card }: { card: BentoCard }) {
                 border: "1px solid rgba(255,255,255,0.22)",
               }}
             >
-              Learn More ›
+              Learn about my capstone with<span className="inline-block overflow-hidden ml-[1px] mr-[3px] -translate-y-[1.5px]" style={{ width: 64 }}><Image src="/Microsoft_Logo_1987.webp" alt="Microsoft" width={104} height={16} className="object-contain inline" style={{ margin: "0 -20px", width: 104 }} /></span>›
             </button>
+          </div>
           </div>
         </motion.article>
 
@@ -482,10 +486,10 @@ function BentoCard({ card }: { card: BentoCard }) {
             const total = card.photos!.length;
             const remaining = total - 1;
             return (
-              <div className="flex-1 pt-4 flex flex-col min-h-0">
+              <div className="pt-6 -mb-2 md:-mb-4 flex flex-col gap-5">
                 <button
                   onClick={() => setLightboxIndex(0)}
-                  className="group/hero relative flex-1 min-h-0 rounded-2xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+                  className="group/hero relative h-[240px] md:h-[300px] rounded-2xl overflow-hidden focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
                   aria-label={`Open photo gallery (${total} photos)`}
                   style={{
                     boxShadow: "0 1px 3px rgba(0,0,0,0.08), 0 10px 30px rgba(0,0,0,0.08)",
@@ -514,6 +518,33 @@ function BentoCard({ card }: { card: BentoCard }) {
                     </div>
                   )}
                 </button>
+
+                {/* Mini thumbnail carousel */}
+                {remaining > 0 && (
+                  <div className="relative overflow-hidden rounded-xl h-[52px]">
+                    <div
+                      className="flex gap-2 animate-carousel"
+                      style={{ width: "max-content" }}
+                    >
+                      {/* Double the photos for seamless loop */}
+                      {[...card.photos!.slice(1), ...card.photos!.slice(1)].map((src, i) => (
+                        <button
+                          key={i}
+                          onClick={() => setLightboxIndex((i % remaining) + 1)}
+                          className="relative flex-shrink-0 w-[72px] h-[48px] rounded-lg overflow-hidden focus:outline-none hover:opacity-80 transition-opacity"
+                        >
+                          <Image
+                            src={src}
+                            alt=""
+                            fill
+                            className="object-cover"
+                            sizes="72px"
+                          />
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
               </div>
             );
           })()}
