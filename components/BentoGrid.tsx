@@ -153,7 +153,7 @@ function BentoCard({ card }: { card: BentoCard }) {
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [detailOpen, setDetailOpen] = useState(false);
   const [cardMuted, setCardMuted] = useState(true);
-  const [videoStarted, setVideoStarted] = useState(false);
+  const [, setVideoStarted] = useState(false);
   const firstUnmute = useRef(true);
   const fadeRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const cardVideoRef = useRef<HTMLVideoElement>(null);

@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
 import { motion } from "framer-motion";
-import { X, Volume2, VolumeX, Maximize, Minimize, Play, Pause } from "lucide-react";
+import { X, Volume2, VolumeX, Maximize, Minimize } from "lucide-react";
 import BeforeAfterSlider from "./BeforeAfterSlider";
 
 interface Comparison {
@@ -34,6 +33,7 @@ export default function ProjectDetailModal({
   videoSrc,
   videoPoster,
   initialTime,
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   overview,
   bullets = [],
   comparisons = [],
