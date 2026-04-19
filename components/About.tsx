@@ -199,19 +199,13 @@ export default function About() {
             viewport={vp}
             className="flex flex-wrap gap-2"
           >
-            {skills.map((skill, i) => {
+            {skills.map((skill) => {
               const classes =
                 "skill-pill inline-flex items-center rounded-full px-4 py-1.5 font-sf-text text-[13px] font-medium text-[#6e6e73] border border-[#d2d2d7] bg-white transition-all duration-300";
-              const MotionTag = skill.href ? motion.a : motion.span;
+              const Tag = skill.href ? "a" : "span";
               return (
-                <MotionTag
+                <Tag
                   key={skill.label}
-                  custom={3 + i * 0.3}
-                  variants={fadeUp}
-                  initial="hidden"
-                  animate={anim}
-                  whileInView={inView}
-                  viewport={vp}
                   className={classes}
                   data-brand={skill.brand}
                   {...(skill.href
@@ -223,7 +217,7 @@ export default function About() {
                     : {})}
                 >
                   {skill.label}
-                </MotionTag>
+                </Tag>
               );
             })}
           </motion.div>
