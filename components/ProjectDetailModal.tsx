@@ -135,15 +135,15 @@ export default function ProjectDetailModal({
         onClick={(e) => e.stopPropagation()}
       >
         {/* Close button — sticky within scrolling modal */}
-        <div className="sticky top-0 z-20 pointer-events-none" style={{ height: 0 }}>
+        <div className="sticky top-0 z-[60] pointer-events-none" style={{ height: 0 }}>
           <button
             onClick={onClose}
             aria-label="Close"
             className="pointer-events-auto modal-close absolute top-5 left-5 flex h-9 w-9 items-center justify-center rounded-full transition focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
             style={{
               background: "rgba(60,60,67,0.4)",
-              backdropFilter: "blur(40px) saturate(200%)",
-              WebkitBackdropFilter: "blur(40px) saturate(200%)",
+              backdropFilter: "blur(20px) saturate(180%)",
+              WebkitBackdropFilter: "blur(20px) saturate(180%)",
               border: "1px solid rgba(255,255,255,0.18)",
               boxShadow: "0 2px 12px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.2), inset 0 -0.5px 0 rgba(0,0,0,0.05)",
             }}
@@ -219,8 +219,8 @@ export default function ProjectDetailModal({
                 className="absolute top-3 right-3 z-10 flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover/video:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
                 style={{
                   background: "rgba(142,142,147,0.35)",
-                  backdropFilter: "blur(40px) saturate(180%)",
-                  WebkitBackdropFilter: "blur(40px) saturate(180%)",
+                  backdropFilter: "blur(20px) saturate(180%)",
+                  WebkitBackdropFilter: "blur(20px) saturate(180%)",
                   border: "1px solid rgba(255,255,255,0.12)",
                   boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
                 }}
@@ -252,8 +252,8 @@ export default function ProjectDetailModal({
                 className="absolute top-3 left-3 z-10 flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover/video:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
                 style={{
                   background: "rgba(142,142,147,0.35)",
-                  backdropFilter: "blur(40px) saturate(180%)",
-                  WebkitBackdropFilter: "blur(40px) saturate(180%)",
+                  backdropFilter: "blur(20px) saturate(180%)",
+                  WebkitBackdropFilter: "blur(20px) saturate(180%)",
                   border: "1px solid rgba(255,255,255,0.12)",
                   boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
                 }}
@@ -276,8 +276,8 @@ export default function ProjectDetailModal({
                   className="relative rounded-full px-3 py-2.5 flex items-center transition-all duration-300 hover:scale-[1.02]"
                   style={{
                     background: "rgba(142,142,147,0.35)",
-                    backdropFilter: "blur(40px) saturate(180%)",
-                    WebkitBackdropFilter: "blur(40px) saturate(180%)",
+                    backdropFilter: "blur(20px) saturate(180%)",
+                    WebkitBackdropFilter: "blur(20px) saturate(180%)",
                     border: "1px solid rgba(255,255,255,0.12)",
                     boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
                   }}

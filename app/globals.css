@@ -3,34 +3,34 @@
 @tailwind utilities;
 
 /* ─── SF Pro Font Face ─────────────────────────────────────────────────────── */
-/* SF Pro Display — files in /public/fonts/sf-pro-display/ */
+/* SF Pro Display — WOFF2 subsetted (Latin) in /public/fonts/sf-pro-display/ */
 @font-face {
   font-family: "SF Pro Display";
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF") format("opentype");
+  src: url("/fonts/sf-pro-display/sf-pro-display-regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "SF Pro Display";
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+  src: url("/fonts/sf-pro-display/sf-pro-display-medium.woff2") format("woff2");
 }
 @font-face {
   font-family: "SF Pro Display";
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
+  src: url("/fonts/sf-pro-display/sf-pro-display-bold.woff2") format("woff2");
 }
 @font-face {
   font-family: "SF Pro Display";
   font-weight: 700;
   font-style: normal;
   font-display: swap;
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
+  src: url("/fonts/sf-pro-display/sf-pro-display-bold.woff2") format("woff2");
 }
 /* SF Pro Text — mapped to Display files */
 @font-face {
@@ -38,21 +38,21 @@
   font-weight: 400;
   font-style: normal;
   font-display: swap;
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYREGULAR.OTF") format("opentype");
+  src: url("/fonts/sf-pro-display/sf-pro-display-regular.woff2") format("woff2");
 }
 @font-face {
   font-family: "SF Pro Text";
   font-weight: 500;
   font-style: normal;
   font-display: swap;
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYMEDIUM.OTF") format("opentype");
+  src: url("/fonts/sf-pro-display/sf-pro-display-medium.woff2") format("woff2");
 }
 @font-face {
   font-family: "SF Pro Text";
   font-weight: 600;
   font-style: normal;
   font-display: swap;
-  src: url("/fonts/sf-pro-display/SFPRODISPLAYBOLD.OTF") format("opentype");
+  src: url("/fonts/sf-pro-display/sf-pro-display-bold.woff2") format("woff2");
 }
 
 /* ─── CSS Variables ────────────────────────────────────────────────────────── */
@@ -82,6 +82,7 @@ html {
   scrollbar-gutter: stable;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
+  overflow-x: clip;
 }
 
 body {
@@ -90,8 +91,15 @@ body {
   line-height: 1.6;
   color: var(--apple-black);
   background: #ffffff;
-  overflow-x: hidden;
+  overflow-x: clip;
+  width: 100%;
+  position: relative;
   transition: background 0.4s ease, color 0.4s ease;
+}
+
+/* Mobile — disable scrollbar-gutter (no scrollbars on mobile, prevents horizontal jitter) */
+@media (max-width: 768px) {
+  html { scrollbar-gutter: auto; }
 }
 
 /* ─── Gradient text utility (preserves clip through re-renders) ─── */
@@ -500,3 +508,23 @@ html:not(.dark) .bento-glow-microsoft:hover::after {
 .animate-blob         { animation: blob 7s infinite; }
 .animation-delay-2000 { animation-delay: 2s; }
 .animation-delay-4000 { animation-delay: 4s; }
+
+/* "See me" secondary CTA */
+.see-me-btn {
+  background: transparent;
+  border: 1px solid #0071e3;
+  color: #0071e3;
+  box-shadow: none;
+}
+@media (hover: hover) {
+  .see-me-btn:hover {
+    background: #0071e3;
+    color: #ffffff;
+    box-shadow: 0 4px 16px rgba(0, 113, 227, 0.30);
+  }
+}
+.see-me-btn.see-me-tapped {
+  background: #0071e3;
+  color: #ffffff;
+  box-shadow: 0 4px 16px rgba(0, 113, 227, 0.30);
+}

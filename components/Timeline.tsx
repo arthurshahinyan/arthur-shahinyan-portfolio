@@ -48,7 +48,7 @@ const entries: TimelineEntry[] = [
     company: "Apple",
     role: "UX Designer Career Experience",
     dates: "Jun 2025 – Nov 2025",
-    location: "Cupertino, CA — 40hrs/week",
+    location: "Cupertino, CA",
     summary: "Delivered production-ready UX/UI solutions for Apple's Supply Chain.",
     logo: "apple",
   },
@@ -111,7 +111,7 @@ export default function Timeline() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-        className="mb-14"
+        className="mb-9 md:mb-12"
       >
         <p className="mb-3 font-sf-text text-[12px] font-semibold uppercase tracking-[0.12em] text-[#aeaeb2]">
           Experience
@@ -183,12 +183,12 @@ export default function Timeline() {
                   </div>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mb-2 min-w-0">
+                <div className="flex flex-nowrap md:flex-wrap items-center gap-x-2 md:gap-x-3 gap-y-1 mb-2 min-w-0">
                   <span className="font-sf-text text-[13px] font-medium text-[#0071e3]">
                     {entry.dates}
                   </span>
                   <span className="h-1 w-1 rounded-full bg-[#d2d2d7]" aria-hidden="true" />
-                  <span className="flex items-center gap-1 font-sf-text text-[13px] text-[#aeaeb2]">
+                  <span className={`flex items-center gap-1 font-sf-text ${entry.location.includes("Newport Beach") ? "text-[11px] md:text-[13px]" : "text-[13px]"} text-[#aeaeb2] whitespace-nowrap`}>
                     <MapPin size={11} strokeWidth={1.5} aria-hidden="true" />
                     {entry.location}
                   </span>
@@ -215,7 +215,7 @@ export default function Timeline() {
                 {entry.logo === "microsoft" && (
                   <span className="absolute right-5 bottom-5" aria-hidden="true">
                     <Image
-                      src="/microdark.png"
+                      src="/microdark.webp"
                       alt=""
                       width={22}
                       height={22}

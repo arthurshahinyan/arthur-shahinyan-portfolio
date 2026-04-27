@@ -34,7 +34,7 @@ export default function Nav() {
           className={`
             relative flex items-center justify-between px-6
             transition-all duration-500 ease-out
-            ${scrolled ? "py-3" : "py-3.5"}
+            py-3.5
           `}
           style={{
             borderRadius: 20,
@@ -68,16 +68,16 @@ export default function Nav() {
           {/* Name */}
           <a
             href="#"
-            className="inline-block text-center sm:text-left font-sf-display font-semibold text-[16px] tracking-tight text-[#1d1d1f] hover:opacity-55 transition-opacity duration-200 relative z-10 leading-snug"
+            className="inline-block text-left font-sf-display font-semibold text-[16px] tracking-tight text-[#1d1d1f] hover:opacity-55 transition-opacity duration-200 relative z-10 leading-snug whitespace-nowrap"
             aria-label="Arthur Shahinyan — home"
           >
-            Arthur<br className="sm:hidden" /> Shahinyan
+            Arthur Shahinyan
           </a>
 
           {/* Links */}
           <ul className="relative z-10 flex items-center gap-0.5 list-none m-0 p-0">
             {navLinks.map((link) => (
-              <li key={link.label}>
+              <li key={link.label} className={link.label === "About" ? "hidden md:block" : ""}>
                 <a
                   href={link.href}
                   onClick={(e) => {

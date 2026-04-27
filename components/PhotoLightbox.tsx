@@ -7,8 +7,8 @@ import { X, ChevronLeft, ChevronRight, Search, Minimize2 } from "lucide-react";
 
 const glassBtn: React.CSSProperties = {
   background: "rgba(142,142,147,0.35)",
-  backdropFilter: "blur(40px) saturate(200%)",
-  WebkitBackdropFilter: "blur(40px) saturate(200%)",
+  backdropFilter: "blur(20px) saturate(180%)",
+  WebkitBackdropFilter: "blur(20px) saturate(180%)",
   border: "1px solid rgba(255,255,255,0.2)",
   borderRadius: "9999px",
   boxShadow: "0 2px 8px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.2), inset 0 -0.5px 0 rgba(0,0,0,0.08)",
@@ -129,17 +129,23 @@ export default function PhotoLightbox({ photos, captions, initialIndex, onClose 
   const safeRadius =
     CONTROL_SAFE_RADIUS_BY_INDEX[current] ?? CONTROL_SAFE_RADIUS_DEFAULT;
 
+  const rafIdRef = useRef(0);
   const handleImgMove = (e: React.MouseEvent<HTMLImageElement>) => {
     if (!magnifierOn || magFrozen) return;
     const rect = e.currentTarget.getBoundingClientRect();
-    imgSizeRef.current = { w: rect.width, h: rect.height };
-    const x = e.clientX - rect.left;
-    const y = e.clientY - rect.top;
-    if (nearAnyControl(x, y, rect.width, rect.height, safeRadius)) {
-      setMagPos(null);
-      return;
-    }
-    setMagPos({ x, y });
+    const clientX = e.clientX;
+    const clientY = e.clientY;
+    cancelAnimationFrame(rafIdRef.current);
+    rafIdRef.current = requestAnimationFrame(() => {
+      imgSizeRef.current = { w: rect.width, h: rect.height };
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      if (nearAnyControl(x, y, rect.width, rect.height, safeRadius)) {
+        setMagPos(null);
+        return;
+      }
+      setMagPos({ x, y });
+    });
   };
 
   const handleImgLeave = () => {

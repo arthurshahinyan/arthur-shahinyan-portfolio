@@ -44,7 +44,7 @@ function CyclingRole() {
 
   return (
     <span className="relative inline-block align-baseline">
-      <AnimatePresence mode="popLayout">
+      <AnimatePresence mode="wait">
         <motion.span
           key={index}
           initial={{ y: "0.35em", opacity: 0 }}
@@ -139,7 +139,7 @@ export default function About() {
               }}
             >
               <Image
-                src="/headshot.jpg"
+                src="/headshot.webp"
                 alt="Arthur Shahinyan"
                 fill
                 className="object-cover"

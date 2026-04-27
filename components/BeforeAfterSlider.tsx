@@ -20,6 +20,9 @@ export default function BeforeAfterSlider({
 }: BeforeAfterSliderProps) {
   const [position, setPosition] = useState(50);
   const [dragging, setDragging] = useState(false);
+  const [beforeLoaded, setBeforeLoaded] = useState(false);
+  const [afterLoaded, setAfterLoaded] = useState(false);
+  const bothLoaded = beforeLoaded && afterLoaded;
   const containerRef = useRef<HTMLDivElement>(null);
 
   const updateFromClientX = useCallback((clientX: number) => {
@@ -32,11 +35,13 @@ export default function BeforeAfterSlider({
 
   useEffect(() => {
     if (!dragging) return;
+    let rafId = 0;
     const onMove = (e: MouseEvent | TouchEvent) => {
       if ("touches" in e) e.preventDefault();
       const clientX =
         "touches" in e ? e.touches[0].clientX : (e as MouseEvent).clientX;
-      updateFromClientX(clientX);
+      cancelAnimationFrame(rafId);
+      rafId = requestAnimationFrame(() => updateFromClientX(clientX));
     };
     const onUp = () => setDragging(false);
     window.addEventListener("mousemove", onMove);
@@ -81,11 +86,14 @@ export default function BeforeAfterSlider({
           alt={afterLabel}
           width={1600}
           height={1000}
-          className="w-full h-auto block pointer-events-none"
+          className="w-full h-auto block pointer-events-none transition-opacity duration-200"
+          style={{ opacity: bothLoaded ? 1 : 0 }}
           sizes="(max-width: 768px) 90vw, 60vw"
           draggable={false}
+          loading="eager"
+          onLoad={() => setAfterLoaded(true)}
         />
-        <span className="absolute top-3 right-3 z-10 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
+        <span className="absolute bottom-3 md:bottom-auto md:top-3 right-3 z-10 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
           style={{
             background: "rgba(142,142,147,0.35)",
             backdropFilter: "blur(40px) saturate(200%)",
@@ -107,11 +115,14 @@ export default function BeforeAfterSlider({
             alt={beforeLabel}
             width={1600}
             height={1000}
-            className="w-full h-auto block pointer-events-none"
+            className="w-full h-auto block pointer-events-none transition-opacity duration-200"
+            style={{ opacity: bothLoaded ? 1 : 0 }}
             sizes="(max-width: 768px) 90vw, 60vw"
             draggable={false}
+            loading="eager"
+            onLoad={() => setBeforeLoaded(true)}
           />
-          <span className="absolute top-3 left-3 z-20 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
+          <span className="absolute bottom-3 md:bottom-auto md:top-3 left-3 z-20 rounded-full px-2.5 py-1 font-sf-text text-[11px] font-semibold uppercase tracking-[0.08em] text-white"
             style={{
               background: "rgba(0,0,0,0.5)",
               backdropFilter: "blur(14px) saturate(180%)",
@@ -125,13 +136,14 @@ export default function BeforeAfterSlider({
 
         {/* Divider — frosted glass line */}
         <div
-          className="absolute inset-y-0 z-30 w-[2px] pointer-events-none"
+          className="absolute inset-y-0 z-30 w-[2px] pointer-events-none transition-opacity duration-200"
           style={{
             left: `${position}%`,
             background: "rgba(255,255,255,0.5)",
             backdropFilter: "blur(8px)",
             WebkitBackdropFilter: "blur(8px)",
             boxShadow: "0 0 12px rgba(255,255,255,0.3), 0 0 0 0.5px rgba(255,255,255,0.6)",
+            opacity: bothLoaded ? 1 : 0,
           }}
         />
         {/* Handle — liquid glass pill */}
@@ -152,7 +164,7 @@ export default function BeforeAfterSlider({
             e.stopPropagation();
             setDragging(true);
           }}
-          className="absolute top-1/2 z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full cursor-ew-resize focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3]"
+          className="absolute top-1/2 z-40 flex h-11 w-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full cursor-ew-resize focus:outline-none focus-visible:ring-2 focus-visible:ring-[#0071e3] transition-opacity duration-200"
           style={{
             left: `${position}%`,
             background: "rgba(142,142,147,0.35)",
@@ -160,12 +172,13 @@ export default function BeforeAfterSlider({
             WebkitBackdropFilter: "blur(40px) saturate(200%)",
             border: "1px solid rgba(255,255,255,0.25)",
             boxShadow: "0 4px 16px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.3), inset 0 -0.5px 0 rgba(0,0,0,0.08)",
+            opacity: bothLoaded ? 1 : 0,
           }}
         >
           <svg width="18" height="14" viewBox="0 0 18 14" fill="none" aria-hidden="true">
             <path
               d="M5 2L1 7L5 12M13 2L17 7L13 12"
-              stroke="rgba(255,255,255,0.9)"
+              stroke="rgba(0,0,0,0.85)"
               strokeWidth="1.8"
               strokeLinecap="round"
               strokeLinejoin="round"

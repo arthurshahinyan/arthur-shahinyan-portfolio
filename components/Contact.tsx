@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Download } from "lucide-react";
 import { useDarkMode } from "./useDarkMode";
@@ -11,7 +11,7 @@ const MAGICAL_DARK  = "linear-gradient(135deg, #a855f7 0%, #d946ef 35%, #ec4899 
 // UCI Spring 2026 Commencement
 const GRADUATION = new Date("2026-06-14T08:30:00");
 
-function useCountdown(target: Date) {
+function useCountdown(target: Date, visible: boolean) {
   const [timeLeft, setTimeLeft] = useState("");
 
   useEffect(() => {
@@ -25,20 +25,32 @@ function useCountdown(target: Date) {
       setTimeLeft(`${d}d ${h}h ${m}m ${s}s`);
     };
     tick();
+    if (!visible) return;
     const id = setInterval(tick, 1000);
     return () => clearInterval(id);
-  }, [target]);
+  }, [target, visible]);
 
   return timeLeft;
 }
 
 export default function Contact() {
-  const countdown = useCountdown(GRADUATION);
+  const footerRef = useRef<HTMLElement>(null);
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const el = footerRef.current;
+    if (!el) return;
+    const obs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 });
+    obs.observe(el);
+    return () => obs.disconnect();
+  }, []);
+
+  const countdown = useCountdown(GRADUATION, visible);
   const { dark } = useDarkMode();
   const magicalGradient = dark ? MAGICAL_DARK : MAGICAL_LIGHT;
 
   return (
-    <footer id="contact" className="relative bg-[#f5f5f7] overflow-hidden">
+    <footer ref={footerRef} id="contact" className="relative bg-[#f5f5f7] overflow-hidden">
       <div className="mx-auto max-w-4xl px-6 pt-[80px] md:pt-[112px] pb-16 text-center">
 
         {/* Status indicator */}

@@ -4,8 +4,9 @@ import { useState, useRef, useEffect } from "react";
 import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { ArrowRight, Volume2, VolumeX } from "lucide-react";
-import PhotoLightbox from "./PhotoLightbox";
-import ProjectDetailModal from "./ProjectDetailModal";
+import dynamic from "next/dynamic";
+const PhotoLightbox = dynamic(() => import("./PhotoLightbox"), { ssr: false });
+const ProjectDetailModal = dynamic(() => import("./ProjectDetailModal"), { ssr: false });
 import { useDarkMode } from "./useDarkMode";
 
 interface ProjectDetail {
@@ -55,7 +56,7 @@ const cards: BentoCard[] = [
     colSpan: "md:col-start-1 md:col-span-2",
     rowSpan: "md:row-start-3 md:row-span-1",
     mobileOrder: "order-2 md:order-none",
-    bg: "linear-gradient(135deg, #dde6f6 0%, #cdd8f4 100%)",
+    bg: "linear-gradient(135deg, #e3edfb 0%, #c0d4f3 50%, #9eb8e8 100%)",
     bgDark:
       "linear-gradient(180deg, #17171b 0%, #0c0c10 100%)",
   },
@@ -79,8 +80,8 @@ const cards: BentoCard[] = [
     description: "I was one of ~100 selected from all of Apple Retail to serve as point of contact for 2,000+ attendees including developers and executives at Apple Park.",
     logo: "apple",
     mobileOrder: "order-4 md:order-none",
-    photos: ["/wwdc-1.jpg", "/wwdc-2.jpg", "/wwdc-3.jpg", "/wwdc-4.jpg", "/wwdc-5.jpg", "/wwdc-6.jpg", "/wwdc-7.jpg", "/wwdc-8.jpg"],
-    captions: ["", "", "", "", "", "", "", ""],
+    photos: ["/wwdc-1.webp", "/wwdc-2.webp", "/wwdc-3.webp", "/wwdc-4.webp"],
+    captions: ["", "", "", ""],
     colSpan: "md:col-start-3 md:col-span-1",
     rowSpan: "md:row-start-2 md:row-span-2",
     bg: "linear-gradient(160deg, #faebd0 0%, #f5ddb0 100%)",
@@ -108,26 +109,27 @@ const cards: BentoCard[] = [
       "linear-gradient(180deg, #17171b 0%, #0c0c10 100%)",
     detail: {
       videoSrc: "/bruh.mp4",
+      videoPoster: "/bruh-poster.webp",
       overview:
         "Microportal is a platform that connects universities and Microsoft teams for project collaboration, replacing scattered email threads with structured matchmaking. Our team was tasked with building a fully functional web app from nothing but basic wireframes handed off by Purdue UX. I spearheaded Copilot integration as a feature, and took ownership of the UI overhaul — restructuring layouts, refining typography and spacing, aligning everything to Microsoft's Fluent Design System, and translating it all into production-ready Next.js from scratch.",
       comparisons: [
         {
-          beforeSrc: "/og1.png",
-          afterSrc: "/better1.png",
+          beforeSrc: "/og1.webp",
+          afterSrc: "/better1.webp",
           beforeLabel: "Purdue UX Handoff",
           afterLabel: "UCI Alpha Build",
           caption: "Landing page — wireframe to production",
         },
         {
-          beforeSrc: "/og2.png",
-          afterSrc: "/better2.png",
+          beforeSrc: "/og2.webp",
+          afterSrc: "/better2.webp",
           beforeLabel: "Purdue UX Handoff",
           afterLabel: "UCI Alpha Build",
           caption: "Proposal submission flow",
         },
         {
-          beforeSrc: "/og3.png",
-          afterSrc: "/better3.png",
+          beforeSrc: "/og3.webp",
+          afterSrc: "/better3.webp",
           beforeLabel: "Purdue UX Handoff",
           afterLabel: "UCI Alpha Build",
           caption: "Project matching dashboard",
@@ -191,13 +193,42 @@ function BentoCard({ card }: { card: BentoCard }) {
   const hasInlineVideo = hasDetail && !!card.detail?.videoSrc;
 
   const cardBg = isDark ? card.bgDark : card.bg;
-  const cardBorder = isDark ? "1px solid rgba(255,255,255,0.06)" : "1px solid rgba(0,0,0,0.07)";
+  const tintedCards: Record<string, { ring: string; ringHover: string; shadow: string; shadowHover: string }> = {
+    "ux-apple": {
+      ring: "rgba(140, 165, 220, 0.35)",
+      ringHover: "rgba(140, 165, 220, 0.45)",
+      shadow: "rgba(80, 110, 180, 0.08)",
+      shadowHover: "rgba(80, 110, 180, 0.18)",
+    },
+    "technical-expert": {
+      ring: "rgba(220, 150, 140, 0.35)",
+      ringHover: "rgba(220, 150, 140, 0.45)",
+      shadow: "rgba(180, 90, 80, 0.08)",
+      shadowHover: "rgba(180, 90, 80, 0.18)",
+    },
+    "wwdc": {
+      ring: "rgba(220, 180, 100, 0.35)",
+      ringHover: "rgba(220, 180, 100, 0.45)",
+      shadow: "rgba(180, 140, 60, 0.08)",
+      shadowHover: "rgba(180, 140, 60, 0.18)",
+    },
+  };
+  const tint = tintedCards[card.id];
+  const cardBorder = isDark
+    ? "1px solid rgba(255,255,255,0.06)"
+    : tint
+      ? "none"
+      : "1px solid rgba(0,0,0,0.07)";
   const restShadow = isDark
     ? "0 2px 16px rgba(0,0,0,0.45), 0 1px 4px rgba(0,0,0,0.3)"
-    : "0 2px 16px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.04)";
+    : tint
+      ? `inset 0 0 0 1.5px ${tint.ring}, 0 2px 16px ${tint.shadow}, 0 1px 4px ${tint.shadow}`
+      : "0 2px 16px rgba(0,0,0,0.05), 0 1px 4px rgba(0,0,0,0.04)";
   const hoverShadow = isDark
     ? restShadow
-    : "0 16px 48px rgba(0,0,0,0.09), 0 4px 12px rgba(0,0,0,0.05)";
+    : tint
+      ? `inset 0 0 0 1.5px ${tint.ringHover}, 0 16px 48px ${tint.shadowHover}, 0 4px 12px ${tint.shadowHover}`
+      : "0 16px 48px rgba(0,0,0,0.09), 0 4px 12px rgba(0,0,0,0.05)";
 
   if (hasInlineVideo) {
     return (
@@ -241,7 +272,7 @@ function BentoCard({ card }: { card: BentoCard }) {
             ref={cardVideoRef}
             src={card.detail!.videoSrc}
             poster={card.detail!.videoPoster}
-            autoPlay
+            preload="none"
             muted={cardMuted}
             loop
             playsInline
@@ -296,8 +327,8 @@ function BentoCard({ card }: { card: BentoCard }) {
             className="absolute top-4 right-4 z-10 hidden md:flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
             style={{
               background: "rgba(142,142,147,0.35)",
-              backdropFilter: "blur(40px) saturate(180%)",
-              WebkitBackdropFilter: "blur(40px) saturate(180%)",
+              backdropFilter: "blur(20px) saturate(180%)",
+              WebkitBackdropFilter: "blur(20px) saturate(180%)",
               border: "1px solid rgba(255,255,255,0.12)",
               boxShadow: "0 1px 4px rgba(0,0,0,0.2), inset 0 0.5px 0 rgba(255,255,255,0.12)",
             }}
@@ -316,15 +347,25 @@ function BentoCard({ card }: { card: BentoCard }) {
                 e.stopPropagation();
                 setDetailOpen(true);
               }}
-              className="inline-flex items-center rounded-full px-3 py-1.5 font-sf-text text-[12px] font-semibold text-white tracking-tight transition-all duration-200 hover:scale-105 focus:outline-none"
+              className={`inline-flex items-center rounded-full px-3 py-1.5 md:px-5 md:py-2.5 font-sf-text text-[12px] md:text-[16px] font-semibold text-white tracking-tight transition-all duration-200 hover:scale-105 focus:outline-none`}
               style={{
-                background: "rgba(0,0,0,0.42)",
-                backdropFilter: "blur(20px) saturate(180%)",
-                WebkitBackdropFilter: "blur(20px) saturate(180%)",
-                border: "1px solid rgba(255,255,255,0.22)",
+                background: "rgba(0,0,0,0.32)",
+                backdropFilter: "blur(40px) saturate(220%)",
+                WebkitBackdropFilter: "blur(40px) saturate(220%)",
+                border: "1px solid rgba(255,255,255,0.32)",
+                boxShadow:
+                  "0 4px 20px rgba(0,0,0,0.25), inset 0 0.5px 0 rgba(255,255,255,0.25)",
               }}
             >
-              Learn about my capstone with<span className="inline-block overflow-hidden ml-[1px] mr-[3px] -translate-y-[1.5px]" style={{ width: 64 }}><Image src="/Microsoft_Logo_1987.webp" alt="Microsoft" width={104} height={16} className="object-contain inline" style={{ margin: "0 -20px", width: 104 }} /></span>›
+              Learn about my capstone with
+              <Image
+                src="/Microsoft_Logo_1987.webp"
+                alt="Microsoft"
+                width={200}
+                height={50}
+                className="inline-block object-contain align-middle mx-px md:mx-0.5 w-[64px] md:w-[86px]"
+              />
+              ›
             </button>
           </div>
           </div>
@@ -464,13 +505,13 @@ function BentoCard({ card }: { card: BentoCard }) {
           </p>
           {card.bullets && card.bullets.length > 0 && (
             <>
-              <p className="mt-4 mb-2 font-sf-text text-[11px] font-semibold uppercase tracking-[0.1em] text-[#86868b]">
-                Key takeaways
+              <p className={`mt-4 mb-2 font-sf-text text-[11px] font-semibold uppercase tracking-[0.1em] ${card.id === "ux-apple" ? "text-[#1d1d1f] dark:text-[#86868b]" : "text-[#86868b]"}`}>
+                What I Learned
               </p>
-              <ul className="space-y-1 font-sf-text text-[15px] md:text-[16px] font-normal leading-relaxed text-[#3a3a3c] dark:text-[#a1a1a6]">
+              <ul className={`space-y-1 font-sf-text text-[15px] md:text-[16px] font-normal leading-relaxed ${card.id === "ux-apple" ? "text-[#1d1d1f] dark:text-[#a1a1a6]" : "text-[#3a3a3c] dark:text-[#a1a1a6]"}`}>
                 {card.bullets.map((b, i) => (
                   <li key={i} className="flex gap-2">
-                    <span aria-hidden="true" className="select-none text-[#0071e3]">•</span>
+                    <span aria-hidden="true" className={`select-none ${card.id === "ux-apple" ? "text-[#1d1d1f] dark:text-[#0071e3]" : "text-[#0071e3]"}`}>•</span>
                     <span>
                       <span className="font-semibold text-[#1d1d1f] dark:text-[#f5f5f7]">{b.label}</span>{" "}
                       {b.text}
@@ -519,32 +560,26 @@ function BentoCard({ card }: { card: BentoCard }) {
                   )}
                 </button>
 
-                {/* Mini thumbnail carousel */}
                 {remaining > 0 && (
-                  <div className="relative overflow-hidden rounded-xl h-[52px]">
-                    <div
-                      className="flex gap-2 animate-carousel"
-                      style={{ width: "max-content" }}
-                    >
-                      {/* Double the photos for seamless loop */}
-                      {[...card.photos!.slice(1), ...card.photos!.slice(1)].map((src, i) => (
-                        <button
-                          key={i}
-                          onClick={() => setLightboxIndex((i % remaining) + 1)}
-                          className="relative flex-shrink-0 w-[72px] h-[48px] rounded-lg overflow-hidden focus:outline-none hover:opacity-80 transition-opacity"
-                        >
-                          <Image
-                            src={src}
-                            alt=""
-                            fill
-                            className="object-cover"
-                            sizes="72px"
-                          />
-                        </button>
-                      ))}
-                    </div>
+                  <div className="flex gap-2">
+                    {card.photos!.slice(1).map((src, i) => (
+                      <button
+                        key={i}
+                        onClick={() => setLightboxIndex(i + 1)}
+                        className="relative flex-1 h-[48px] rounded-lg overflow-hidden focus:outline-none hover:opacity-80 transition-opacity"
+                      >
+                        <Image
+                          src={src}
+                          alt=""
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 25vw, 10vw"
+                        />
+                      </button>
+                    ))}
                   </div>
                 )}
+
               </div>
             );
           })()}
@@ -608,7 +643,7 @@ export default function BentoGrid() {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
         transition={{ duration: 0.6, ease: [0.25, 0.1, 0.25, 1] }}
-        className="mb-12"
+        className="mb-9 md:mb-12"
       >
         <p className="mb-3 font-sf-text text-[12px] font-semibold uppercase tracking-[0.12em] text-[#aeaeb2]">
           Featured Work

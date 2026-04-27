@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { motion } from "framer-motion";
+import Image from "next/image";
 
 const EASE: [number, number, number, number] = [0.25, 0.1, 0.25, 1];
 
@@ -15,17 +16,7 @@ const fadeUp = {
 };
 
 export default function Hero() {
-  const [scrolled, setScrolled] = useState(false);
-
-  useEffect(() => {
-    if (scrolled) return;
-    const onScroll = () => {
-      if (window.scrollY > 0) setScrolled(true);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, [scrolled]);
-
+  const [seeMeTapped, setSeeMeTapped] = useState(false);
   return (
     <section
       id="hero"
@@ -104,13 +95,15 @@ export default function Hero() {
           <a
             href="#work"
             onClick={(e) => {
-              const target = document.querySelector("#work") as HTMLElement | null;
-              if (target) {
-                e.preventDefault();
-                window.scrollTo({
-                  top: target.getBoundingClientRect().top + window.scrollY + 36,
-                  behavior: "smooth",
-                });
+              if (window.matchMedia("(min-width: 768px)").matches) {
+                const target = document.querySelector("#work") as HTMLElement | null;
+                if (target) {
+                  e.preventDefault();
+                  window.scrollTo({
+                    top: target.getBoundingClientRect().top + window.scrollY + 36,
+                    behavior: "smooth",
+                  });
+                }
               }
             }}
             className="
@@ -127,73 +120,47 @@ export default function Hero() {
           <a
             href="#about"
             onClick={(e) => {
-              if (window.matchMedia("(min-width: 768px)").matches) {
+              e.preventDefault();
+              setSeeMeTapped(true);
+              const isDesktop = window.matchMedia("(min-width: 768px)").matches;
+              const scrollDelay = isDesktop ? 0 : 375;
+              setTimeout(() => {
                 const target = document.querySelector("#about") as HTMLElement | null;
                 if (target) {
-                  e.preventDefault();
                   window.scrollTo({
-                    top: target.getBoundingClientRect().top + window.scrollY + 36,
+                    top: target.getBoundingClientRect().top + window.scrollY + (isDesktop ? 36 : -20),
                     behavior: "smooth",
                   });
                 }
-              }
+              }, scrollDelay);
+              setTimeout(() => setSeeMeTapped(false), 1000);
             }}
-            className="group flex items-center rounded-full px-8 py-3 font-sf-text text-[19px] font-medium active:scale-[0.98] transition-all duration-300 ease-out"
-            style={{
-              background: "transparent",
-              border: "1px solid #0071e3",
-              color: "#0071e3",
-              boxShadow: "none",
-            }}
-            onMouseEnter={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              el.style.background = "#0071e3";
-              el.style.color = "#ffffff";
-              el.style.boxShadow = "0 4px 16px rgba(0,113,227,0.30)";
-            }}
-            onMouseLeave={(e) => {
-              const el = e.currentTarget as HTMLElement;
-              el.style.background = "transparent";
-              el.style.color = "#0071e3";
-              el.style.boxShadow = "none";
-            }}
+            className={`see-me-btn group flex items-center rounded-full px-8 py-3 font-sf-text text-[19px] font-medium active:scale-[0.98] transition-all duration-300 ease-out ${seeMeTapped ? "see-me-tapped" : ""}`}
+            style={{ touchAction: "manipulation" }}
           >
             See me
             <span
-              className="inline-block max-w-0 overflow-hidden opacity-0 transition-all duration-300 ease-out group-hover:max-w-[1.5em] group-hover:opacity-100 group-hover:ml-1"
+              className={`inline-block overflow-hidden transition-all duration-300 ease-out ${
+                seeMeTapped
+                  ? "max-w-[1.5em] opacity-100 ml-1"
+                  : "max-w-0 opacity-0 group-hover:max-w-[1.5em] group-hover:opacity-100 group-hover:ml-1"
+              }`}
               aria-hidden="true"
             >
-              <img src="/emoji-eyes.png" alt="👀" className="inline h-[1em] w-[1em] align-middle" draggable={false} />
+              <Image
+                src="/emoji-eyes.png"
+                alt="👀"
+                width={32}
+                height={32}
+                className="inline h-[1em] w-[1em] align-middle"
+                style={{ transform: "translateY(-1px)" }}
+                draggable={false}
+              />
             </span>
           </a>
         </motion.div>
       </div>
 
-      {/* ── Scroll indicator ─────────────────────────────────────────────── */}
-      <motion.button
-        type="button"
-        initial={{ opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={{ delay: 1.2, duration: 0.6 }}
-        onClick={() => {
-          const target = document.querySelector("#about") as HTMLElement | null;
-          if (!target) return;
-          const offset = window.matchMedia("(min-width: 768px)").matches ? 36 : 0;
-          window.scrollTo({
-            top: target.getBoundingClientRect().top + window.scrollY + offset,
-            behavior: "smooth",
-          });
-        }}
-        aria-label="Scroll to about section"
-        className="absolute bottom-[160px] sm:bottom-[40px] left-1/2 -translate-x-1/2 flex flex-col items-center gap-1 cursor-pointer bg-transparent border-0 p-2"
-      >
-        <motion.span
-          animate={{ y: [0, 6, 0] }}
-          transition={{ duration: 1.8, repeat: Infinity, ease: "easeInOut" }}
-          style={{ opacity: scrolled ? 1 : 0.85 }}
-          className="text-[28px] transition-opacity duration-300"
-        ><img src="/emoji-point-down.png" alt="👇" className="inline h-[28px] w-[28px] align-middle" draggable={false} /></motion.span>
-      </motion.button>
     </section>
   );
 }
