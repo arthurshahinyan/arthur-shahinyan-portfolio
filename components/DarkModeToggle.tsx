@@ -18,10 +18,9 @@ export default function DarkModeToggle() {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 12 }}
+      initial={{ opacity: 0, y: -8 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay: 0.6, duration: 0.45, ease: [0.25, 0.1, 0.25, 1] }}
-      className="fixed z-[60] right-5 top-20 md:top-auto md:bottom-6 md:right-6"
       style={{ perspective: 600 }}
     >
       <motion.button
@@ -30,7 +29,7 @@ export default function DarkModeToggle() {
         animate={controls}
         aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
         aria-pressed={dark}
-        className="group relative flex items-center justify-center h-10 w-10 cursor-pointer select-none active:scale-[0.94]"
+        className="group relative flex items-center justify-center h-9 w-9 cursor-pointer select-none active:scale-[0.94]"
         style={{
           borderRadius: 999,
           background: dark ? "rgba(255,255,255,0.06)" : "rgba(255,255,255,0.55)",

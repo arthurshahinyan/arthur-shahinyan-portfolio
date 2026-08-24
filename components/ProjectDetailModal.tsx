@@ -249,7 +249,7 @@ export default function ProjectDetailModal({
                   }
                 }}
                 aria-label={isFullscreen ? "Exit fullscreen" : "Fullscreen"}
-                className="absolute top-3 left-3 z-10 flex h-8 w-8 items-center justify-center rounded-full opacity-0 group-hover/video:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
+                className="absolute top-3 left-3 z-10 flex h-8 w-8 items-center justify-center rounded-full opacity-100 md:opacity-0 md:group-hover/video:opacity-100 transition-all duration-300 hover:scale-110 focus:outline-none"
                 style={{
                   background: "rgba(142,142,147,0.35)",
                   backdropFilter: "blur(20px) saturate(180%)",

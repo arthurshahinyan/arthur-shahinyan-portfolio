@@ -99,8 +99,9 @@ export default function About() {
       className="relative mx-auto max-w-6xl px-6 py-[80px] md:py-[140px]"
       aria-label="About Arthur Shahinyan"
     >
-      {/* Section label */}
+      {/* Section label — also the nav's snap anchor for this section */}
       <motion.p
+        data-snap-anchor
         variants={fadeUp}
         initial="hidden"
         animate={anim}
@@ -177,14 +178,15 @@ export default function About() {
             className="space-y-4 mb-8"
           >
             <p className="font-sf-text text-[17px] font-normal leading-relaxed text-[#6e6e73]">
-              I&apos;m a 22-year-old from Los Angeles, CA, pursuing my B.S. in
-              Informatics at UC Irvine. My mornings start on campus, whether it be lectures, design labs, or meetings with our capstone partners at Microsoft.
-              My nights end at the Apple Store, repairing iPhones. Amidst all of the chaos,
-              you&apos;ll either catch me at the gym, playing basketball, on the beach, or some weird combo of the three.
+              I&apos;m a 23-year-old designer from Los Angeles. I graduated from UC Irvine
+              with a B.S. in Informatics, where I partnered with Microsoft on my senior
+              capstone. I shipped production UX for Apple and still repair iPhones
+              at South Coast Plaza. When I&apos;m not working, I&apos;m usually at the gym, on a
+              hike, at the beach, or maybe even hiking by said beach.
             </p>
             <p className="font-sf-text text-[17px] font-normal leading-relaxed text-[#6e6e73]">
-              5 years is a lot of time in the tech sphere. Things have changed substiantially.
-              Below are a few of my favorite technologies, resources, and skills 
+              5 years is a lot of time in tech. Things have changed substantially.
+              Below are a few of the technologies, resources, and skills 
               I&apos;ve picked up along the way.
             </p>
           </motion.div>

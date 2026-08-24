@@ -71,6 +71,19 @@
   --glass-shadow:  0 8px 32px rgba(0, 0, 0, 0.07), 0 2px 8px rgba(0, 0, 0, 0.04);
 }
 
+/* ─── Spacing scale — 8 / 16 / 24 / 32 / 48 ─────────────────────────────────── */
+:root {
+  --space-1: 8px;
+  --space-2: 16px;
+  --space-3: 24px;
+  --space-4: 32px;
+  --space-5: 48px;
+
+  /* Snap line — nav bottom edge plus the section gap. Overwritten at runtime
+     with the measured value; see Nav.tsx. */
+  --nav-snap: 88px;
+}
+
 /* ─── Base ──────────────────────────────────────────────────────────────────── */
 * { box-sizing: border-box; }
 
@@ -86,9 +99,10 @@ html {
 }
 
 body {
-  font-family: "SF Pro Text", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
   font-size: 17px;
   line-height: 1.6;
+  letter-spacing: -0.01em;
   color: var(--apple-black);
   background: #ffffff;
   overflow-x: clip;
@@ -268,9 +282,122 @@ html.dark article .bg-white {
 
 /* ─── Typography ────────────────────────────────────────────────────────────── */
 h1, h2, h3, h4, h5, h6 {
-  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif;
+  font-family: "SF Pro Display", "SF Pro Text", -apple-system, BlinkMacSystemFont, "Inter", "Helvetica Neue", Arial, sans-serif;
   font-weight: 600;
   letter-spacing: -0.02em;
+}
+
+p, li, span, a, button { letter-spacing: -0.01em; }
+
+/* ─── Nav — name left, floating glass pill right ────────────────────────────── */
+.site-nav {
+  position: sticky;
+  top: var(--space-2);
+  z-index: 50;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  row-gap: 8px;
+  padding-left: var(--space-3);
+  padding-right: var(--space-3);
+}
+
+.site-nav__name {
+  font-family: "SF Pro Display", -apple-system, BlinkMacSystemFont, "Inter", sans-serif;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  color: var(--apple-black);
+  transition: opacity 0.2s ease;
+  /* Same glass as the links pill, so the name stays legible over whatever
+     white cards and sections scroll underneath it. */
+  padding: 6px 14px;
+  border-radius: 100px;
+  backdrop-filter: blur(40px) saturate(1.8);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  background: rgba(255, 255, 255, 0.6);
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.site-nav__name:hover { opacity: 0.55; }
+
+.site-nav__right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.site-nav__pill {
+  border-radius: 100px;
+  padding: 5px;
+  backdrop-filter: blur(40px) saturate(1.8);
+  -webkit-backdrop-filter: blur(40px) saturate(1.8);
+  /* Same glass as the name pill, so it reads clearly over busy content
+     scrolling underneath — especially noticeable on mobile. */
+  background: rgba(255, 255, 255, 0.6);
+  border: 0.5px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+.site-nav__pill ul {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.site-nav__link {
+  display: block;
+  padding: 6px 16px;
+  border-radius: 100px;
+  font-size: 13px;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  color: rgba(0, 0, 0, 0.55);
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.site-nav__link:hover { color: rgba(0, 0, 0, 0.9); }
+.site-nav__link[data-active] {
+  background: rgba(0, 0, 0, 0.08);
+  color: var(--apple-black);
+  font-weight: 500;
+}
+
+/* Dark mode — the spec's values verbatim */
+html.dark .site-nav__name {
+  color: #f5f5f7;
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+  box-shadow: none;
+}
+html.dark .site-nav__pill {
+  background: rgba(255, 255, 255, 0.08);
+  border: 0.5px solid rgba(255, 255, 255, 0.14);
+}
+html.dark .site-nav__link { color: rgba(255, 255, 255, 0.6); }
+html.dark .site-nav__link:hover { color: rgba(255, 255, 255, 0.85); }
+html.dark .site-nav__link[data-active] {
+  background: rgba(255, 255, 255, 0.12);
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Narrow phones — the pill + toggle group wraps to its own row instead of dropping
+   links, and the pill stretches edge to edge with the links spread evenly across it */
+@media (max-width: 420px) {
+  .site-nav__right { order: 1; width: 100%; }
+  .site-nav__pill { flex: 1; min-width: 0; }
+  .site-nav__link {
+    flex: 1;
+    text-align: center;
+    padding-left: 8px;
+    padding-right: 8px;
+  }
+  .site-nav__pill li { flex: 1; }
 }
 
 /* ─── Glass utilities ───────────────────────────────────────────────────────── */
@@ -305,12 +432,25 @@ h1, h2, h3, h4, h5, h6 {
 }
 
 /* ─── Scroll margin ─────────────────────────────────────────────────────────── */
-section { scroll-margin-top: 72px; }
-footer#contact { scroll-margin-top: 72px; }
+/* Sections snap so their first line of content clears the nav by 24px (mobile)
+   or 32px (desktop). Nav.tsx measures the nav and each section's top padding and
+   writes the exact per-section scroll-margin inline; this is the pre-hydration
+   fallback for anything it doesn't reach. */
+section,
+footer#contact { scroll-margin-top: var(--nav-snap, 88px); }
 
-@media (max-width: 767px) {
-  section { scroll-margin-top: 52px; }
-  footer#contact { scroll-margin-top: 42px; }
+/* The footer is shorter than the viewport, so on its own it can never scroll its
+   own snap point up to the nav — the page just ends first. Give it exactly the
+   height that lets it get there. --contact-snap-y is where its top edge should
+   land (negative when its padding puts the label below the nav line). */
+/* Sized off the LARGE viewport height on purpose. With svh, the footer is built
+   for the toolbar-visible height — then the mobile toolbar collapses on scroll,
+   the viewport grows, and the page runs out of scroll before the seam reaches
+   the pills. lvh is the worst case, so the snap always lands; the cost is a
+   little extra scroll while the toolbar is still showing. */
+.contact-fill {
+  min-height: calc(100vh - var(--contact-snap-y, 0px));
+  min-height: calc(100lvh - var(--contact-snap-y, 0px));
 }
 
 /* ─── Focus ─────────────────────────────────────────────────────────────────── */

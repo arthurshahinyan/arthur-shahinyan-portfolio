@@ -637,8 +637,9 @@ export default function BentoGrid() {
       className="mx-auto max-w-6xl px-6 py-[80px] md:py-[140px]"
       aria-label="Featured work"
     >
-      {/* Section header */}
+      {/* Section header — also the nav's snap anchor for this section */}
       <motion.div
+        data-snap-anchor
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { Mail, Download } from "lucide-react";
 import { useDarkMode } from "./useDarkMode";
@@ -8,93 +7,17 @@ import { useDarkMode } from "./useDarkMode";
 const MAGICAL_LIGHT = "linear-gradient(135deg, #3949ab 0%, #1976d2 30%, #0097a7 65%, #26c6da 100%)";
 const MAGICAL_DARK  = "linear-gradient(135deg, #a855f7 0%, #d946ef 35%, #ec4899 65%, #f472b6 100%)";
 
-// UCI Spring 2026 Commencement
-const GRADUATION = new Date("2026-06-14T08:30:00");
-
-function useCountdown(target: Date, visible: boolean) {
-  const [timeLeft, setTimeLeft] = useState("");
-
-  useEffect(() => {
-    const tick = () => {
-      const diff = target.getTime() - Date.now();
-      if (diff <= 0) { setTimeLeft("Graduated!"); return; }
-      const d = Math.floor(diff / 86400000);
-      const h = Math.floor((diff % 86400000) / 3600000);
-      const m = Math.floor((diff % 3600000) / 60000);
-      const s = Math.floor((diff % 60000) / 1000);
-      setTimeLeft(`${d}d ${h}h ${m}m ${s}s`);
-    };
-    tick();
-    if (!visible) return;
-    const id = setInterval(tick, 1000);
-    return () => clearInterval(id);
-  }, [target, visible]);
-
-  return timeLeft;
-}
-
 export default function Contact() {
-  const footerRef = useRef<HTMLElement>(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    const el = footerRef.current;
-    if (!el) return;
-    const obs = new IntersectionObserver(([e]) => setVisible(e.isIntersecting), { threshold: 0 });
-    obs.observe(el);
-    return () => obs.disconnect();
-  }, []);
-
-  const countdown = useCountdown(GRADUATION, visible);
   const { dark } = useDarkMode();
   const magicalGradient = dark ? MAGICAL_DARK : MAGICAL_LIGHT;
 
   return (
-    <footer ref={footerRef} id="contact" className="relative bg-[#f5f5f7] overflow-hidden">
-      <div className="mx-auto max-w-4xl px-6 pt-[80px] md:pt-[112px] pb-16 text-center">
+    <footer id="contact" className="contact-fill relative flex flex-col bg-[#f5f5f7] overflow-hidden">
+      <div className="mx-auto flex w-full max-w-4xl flex-1 flex-col px-6 pt-[80px] md:pt-[112px] pb-16 text-center">
 
-        {/* Status indicator */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.55, ease: [0.25, 0.1, 0.25, 1] }}
-          className="mb-8 flex justify-center"
-        >
-          <span
-            className="inline-flex items-center gap-2 rounded-full px-4 py-1.5 font-sf-text text-[13px] font-medium"
-            role="status"
-            aria-label="Availability status"
-            style={
-              dark
-                ? {
-                    background: "rgba(34,197,94,0.15)",
-                    border: "1px solid rgba(74,222,128,0.40)",
-                    color: "#86efac",
-                    boxShadow: "0 0 24px rgba(52,211,153,0.35), inset 0 1px 0 rgba(255,255,255,0.12)",
-                    backdropFilter: "blur(12px)",
-                    WebkitBackdropFilter: "blur(12px)",
-                  }
-                : {
-                    background: "#ffffff",
-                    border: "1px solid #b7e4c7",
-                    color: "#1b5e20",
-                    boxShadow: "none",
-                    backdropFilter: "none",
-                    WebkitBackdropFilter: "none",
-                  }
-            }
-          >
-            <span
-              className="inline-block h-2 w-2 rounded-full"
-              aria-hidden="true"
-              style={{ background: dark ? "#86efac" : "#2e7d32" }}
-            />
-            Graduating in {countdown} ツ
-          </span>
-        </motion.div>
-
-        {/* Section label */}
+        {/* Section label. No data-snap-anchor here on purpose — Contact snaps on
+            the footer's own top edge, i.e. the seam where the page background
+            meets the footer's grey. See Nav.tsx. */}
         <motion.p
           initial={{ opacity: 0, y: 16 }}
           whileInView={{ opacity: 1, y: 0 }}
@@ -236,16 +159,19 @@ export default function Contact() {
           </div>
         </motion.div>
 
-        {/* Divider */}
-        <div
-          className="mx-auto mb-8 h-px max-w-xs bg-gradient-to-r from-transparent via-[#d2d2d7] to-transparent"
-          aria-hidden="true"
-        />
+        {/* Divider + copyright — mt-auto keeps them on the bottom edge, so the
+            extra height the footer needs to reach its snap point falls here
+            instead of trailing below the copyright. */}
+        <div className="mt-auto">
+          <div
+            className="mx-auto mb-8 h-px max-w-xs bg-gradient-to-r from-transparent via-[#d2d2d7] to-transparent"
+            aria-hidden="true"
+          />
 
-        {/* Copyright */}
-        <p className="font-sf-text text-[12px] text-[#aeaeb2] select-none">
-          © {new Date().getFullYear()} Arthur Shahinyan. Designed in California.
-        </p>
+          <p className="font-sf-text text-[12px] text-[#aeaeb2] select-none">
+            © {new Date().getFullYear()} Arthur Shahinyan. Designed in California.
+          </p>
+        </div>
       </div>
     </footer>
   );

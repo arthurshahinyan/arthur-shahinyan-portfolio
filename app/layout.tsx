@@ -5,7 +5,7 @@ import "./globals.css";
 export const metadata: Metadata = {
   title: "Arthur Shahinyan — UX Designer & Technical Expert",
   description:
-    "UX Designer and Technical Expert at Apple. Informatics @ UC Irvine, Class of 2026. Designing experiences that enrich lives.",
+    "UX Designer and Technical Expert. B.S. Informatics, UC Irvine. Designing experiences that enrich lives.",
   keywords: ["UX Designer", "Apple", "UC Irvine", "Informatics", "HCI", "Product Design"],
   authors: [{ name: "Arthur Shahinyan" }],
   openGraph: {

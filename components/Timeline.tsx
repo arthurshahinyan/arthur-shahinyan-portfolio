@@ -32,7 +32,6 @@ const entries: TimelineEntry[] = [
     dates: "Jan 2026 – Present",
     location: "Irvine, CA",
     summary: "Senior-year capstone project in partnership with Microsoft.",
-    current: true,
     logo: "microsoft",
   },
   {
@@ -41,7 +40,6 @@ const entries: TimelineEntry[] = [
     dates: "Sep 2022 – Jun 2026",
     location: "Irvine, CA",
     summary: "Achieved honor roll as a transfer student with a focus on HCI.\nMember of the Armenian Student Association.",
-    current: true,
     logo: "uci",
   },
   {
@@ -105,8 +103,9 @@ export default function Timeline() {
       className="mx-auto max-w-3xl px-6 py-[80px] md:pt-[140px] md:pb-[160px]"
       aria-label="Work experience timeline"
     >
-      {/* Section header */}
+      {/* Section header — also the nav's snap anchor for this section */}
       <motion.div
+        data-snap-anchor
         initial={{ opacity: 0, y: 24 }}
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-80px" }}
